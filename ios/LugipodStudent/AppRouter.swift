@@ -26,6 +26,8 @@ final class AppRouter: ObservableObject {
     @Published var showParentLink = false
     /// A clip a link asked for; MainTabView opens it in the feed and clears this.
     @Published var feedClip: String?
+    /// A friend's challenge a link asked for (`/feed?challenge=`); opened and cleared like a clip.
+    @Published var feedChallenge: String?
 
     init() {
         #if DEBUG
@@ -77,6 +79,11 @@ final class AppRouter: ObservableObject {
             if let cover = web, !cover.path.hasPrefix("/meeting") { web = nil }
             tab = .feed
             feedClip = id
+        case .feedChallenge(let code):
+            showAlerts = false
+            if let cover = web, !cover.path.hasPrefix("/meeting") { web = nil }
+            tab = .feed
+            feedChallenge = code
         case .alerts: showAlerts = true
         case .linkParent:
             let wasOpen = showAlerts
@@ -107,12 +114,13 @@ final class AppRouter: ObservableObject {
         showTour = false
         showParentLink = false
         feedClip = nil
+        feedChallenge = nil
         night = false
         tab = .feed
         moved = false
     }
 
-    enum Destination: Equatable { case tab(Tab), feedClip(String), alerts, linkParent, web(String) }
+    enum Destination: Equatable { case tab(Tab), feedClip(String), feedChallenge(String), alerts, linkParent, web(String) }
 
     /// The path for a link into the feed (`lugipod://feed?clip=` or `https://lugipod.com/feed?clip=`); nil for every other link.
     static func feedPath(from url: URL) -> String? {
@@ -132,8 +140,12 @@ final class AppRouter: ObservableObject {
         if path == "/link-parent" { return .linkParent }
         if path == "/feed" { return .tab(.feed) }
         if path.hasPrefix("/feed?") {
-            let clip = URLComponents(string: path)?.queryItems?.first { $0.name == "clip" }?.value
+            let query = URLComponents(string: path)?.queryItems
+            let clip = query?.first { $0.name == "clip" }?.value
             if let clip, let id = UUID(uuidString: clip) { return .feedClip(id.uuidString.lowercased()) }
+            if let code = query?.first(where: { $0.name == "challenge" })?.value?.lowercased(), code.range(of: "^[a-z2-9]{8}$", options: .regularExpression) != nil {
+                return .feedChallenge(code)
+            }
             return .tab(.feed)
         }
         if path.hasPrefix("/lugichat") { return .tab(.lugichat) }

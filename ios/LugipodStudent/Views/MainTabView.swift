@@ -231,10 +231,12 @@ struct MainTabView: View {
             tellFeed()
         }
         .onChange(of: router.feedClip) { _, _ in openFeedClip() }
+        .onChange(of: router.feedChallenge) { _, _ in openFeedChallenge() }
         .onChange(of: home.data) { _, data in router.applyStart(home: data) }
         .onAppear {
             router.applyStart(home: home.data)
             openFeedClip()   // a link that came before the tabs were there
+            openFeedChallenge()
             if feedShowing { feedOpened = true; router.night = true }
         }
         .onDisappear { router.night = false }
@@ -325,6 +327,17 @@ struct MainTabView: View {
             feedPath = "/feed?clip=\(clip)"
             feedBuild += 1
         }
+        if feedShowing { feedOpened = true }
+        tellFeed()
+    }
+
+    /// A link to a friend's challenge: the feed is loaded on it.
+    private func openFeedChallenge() {
+        guard let code = router.feedChallenge else { return }
+        router.feedChallenge = nil
+        guard feedOn else { return }
+        feedPath = "/feed?challenge=\(code)"
+        feedBuild += 1
         if feedShowing { feedOpened = true }
         tellFeed()
     }

@@ -48,6 +48,8 @@ final class AppLogicTests: XCTestCase {
     func testFeedClipLinks() throws {
         let id = "3f2b8c1a-9d4e-4f6a-8b7c-0123456789ab"
         XCTAssertEqual(AppRouter.destination(for: "/feed?clip=\(id.uppercased())"), .feedClip(id))
+        XCTAssertEqual(AppRouter.destination(for: "/feed?challenge=ab2cd3ef"), .feedChallenge("ab2cd3ef"))
+        XCTAssertEqual(AppRouter.destination(for: "/feed?challenge=../x"), .tab(.feed))
         XCTAssertEqual(AppRouter.destination(for: "/feed?clip=abc"), .tab(.feed))
         XCTAssertEqual(AppRouter.destination(for: "/feed?clip=%22%7D%29%3Balert(1)"), .tab(.feed))
         XCTAssertEqual(AppRouter.destination(for: "/feed?x=1"), .tab(.feed))
