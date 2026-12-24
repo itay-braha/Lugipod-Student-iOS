@@ -65,18 +65,18 @@ final class PushNotifications: NSObject, UNUserNotificationCenterDelegate {
 
     // MARK: UNUserNotificationCenterDelegate
 
-    nonisolated func userNotificationCenter(
+    // Both stay on the main actor: a `nonisolated async` delegate method answers iOS from a background thread, and UIKit then stops
+    // the app (seen when a notification is tapped).
+    func userNotificationCenter(
         _ center: UNUserNotificationCenter, willPresent notification: UNNotification
     ) async -> UNNotificationPresentationOptions {
         [.banner, .sound, .badge]
     }
 
-    nonisolated func userNotificationCenter(
+    func userNotificationCenter(
         _ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse
     ) async {
         let path = response.notification.request.content.userInfo["path"] as? String ?? "/alerts"
-        await MainActor.run {
-            if let router { router.open(path: path) } else { pendingPath = path }
-        }
+        if let router { router.open(path: path) } else { pendingPath = path }
     }
 }

@@ -24,6 +24,8 @@ final class AppRouter: ObservableObject {
     @Published var showTour = false
     /// Asks the home to open the "link a parent" sheet (the reminder alert and its push point here).
     @Published var showParentLink = false
+    /// A clip a link asked for; MainTabView opens it in the feed and clears this.
+    @Published var feedClip: String?
 
     init() {
         #if DEBUG
@@ -69,6 +71,12 @@ final class AppRouter: ObservableObject {
         moved = true
         switch Self.destination(for: path) {
         case .tab(let t): showAlerts = false; tab = t
+        case .feedClip(let id):
+            showAlerts = false
+            // a page lying over the tabs closes, but a lesson is never left because of a link
+            if let cover = web, !cover.path.hasPrefix("/meeting") { web = nil }
+            tab = .feed
+            feedClip = id
         case .alerts: showAlerts = true
         case .linkParent:
             let wasOpen = showAlerts
@@ -92,14 +100,42 @@ final class AppRouter: ObservableObject {
         }
     }
 
-    enum Destination: Equatable { case tab(Tab), alerts, linkParent, web(String) }
+    /// Signed out: nothing of the previous person stays open or waiting.
+    func reset() {
+        web = nil
+        showAlerts = false
+        showTour = false
+        showParentLink = false
+        feedClip = nil
+        night = false
+        tab = .feed
+        moved = false
+    }
 
-    /// `/home`, `/feed`, `/alerts`, `/lugichat` (native), and website paths (the lesson room, the dashboard, ...).
+    enum Destination: Equatable { case tab(Tab), feedClip(String), alerts, linkParent, web(String) }
+
+    /// The path for a link into the feed (`lugipod://feed?clip=` or `https://lugipod.com/feed?clip=`); nil for every other link.
+    static func feedPath(from url: URL) -> String? {
+        guard let parts = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return nil }
+        let scheme = parts.scheme?.lowercased()
+        let host = parts.host?.lowercased()
+        let ours = (scheme == "lugipod" && host == "feed")
+            || (scheme == "https" && (host == "lugipod.com" || host == "www.lugipod.com") && parts.path == "/feed")
+        guard ours else { return nil }
+        return "/feed" + (parts.percentEncodedQuery.map { "?\($0)" } ?? "")
+    }
+
+    /// `/home`, `/feed` (and `/feed?clip=<uuid>`), `/alerts`, `/lugichat` (native), and website paths (the lesson room, the dashboard, ...).
     static func destination(for path: String) -> Destination {
         if path == "/home" || path == "/" { return .tab(.home) }
         if path == "/alerts" { return .alerts }
         if path == "/link-parent" { return .linkParent }
         if path == "/feed" { return .tab(.feed) }
+        if path.hasPrefix("/feed?") {
+            let clip = URLComponents(string: path)?.queryItems?.first { $0.name == "clip" }?.value
+            if let clip, let id = UUID(uuidString: clip) { return .feedClip(id.uuidString.lowercased()) }
+            return .tab(.feed)
+        }
         if path.hasPrefix("/lugichat") { return .tab(.lugichat) }
         if path.hasPrefix("/") && !path.hasPrefix("//") { return .web(path) }
         return .tab(.home)

@@ -22,6 +22,10 @@ struct LugipodStudentApp: App {
                 .preferredColorScheme(router.night ? .dark : .light)
                 .tint(Theme.brand600)
                 .onAppear { PushNotifications.shared.router = router }
+                // lugipod://feed?clip= and lugipod.com/feed?clip= (other links only open the app, as before)
+                .onOpenURL { url in
+                    if let path = AppRouter.feedPath(from: url) { router.open(path: path) }
+                }
         }
     }
 }

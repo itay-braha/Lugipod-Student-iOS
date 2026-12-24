@@ -45,6 +45,48 @@ final class AppLogicTests: XCTestCase {
         XCTAssertNil(BridgeMessage(body: ["type": "openTab", "tab": "settings"]))
     }
 
+    func testFeedClipLinks() throws {
+        let id = "3f2b8c1a-9d4e-4f6a-8b7c-0123456789ab"
+        XCTAssertEqual(AppRouter.destination(for: "/feed?clip=\(id.uppercased())"), .feedClip(id))
+        XCTAssertEqual(AppRouter.destination(for: "/feed?clip=abc"), .tab(.feed))
+        XCTAssertEqual(AppRouter.destination(for: "/feed?clip=%22%7D%29%3Balert(1)"), .tab(.feed))
+        XCTAssertEqual(AppRouter.destination(for: "/feed?x=1"), .tab(.feed))
+
+        let app = try XCTUnwrap(URL(string: "lugipod://feed?clip=\(id)"))
+        XCTAssertEqual(AppRouter.feedPath(from: app), "/feed?clip=\(id)")
+        let site = try XCTUnwrap(URL(string: "https://lugipod.com/feed?clip=\(id)"))
+        XCTAssertEqual(AppRouter.feedPath(from: site), "/feed?clip=\(id)")
+        let elsewhere = try XCTUnwrap(URL(string: "https://evil.example/feed?clip=\(id)"))
+        XCTAssertNil(AppRouter.feedPath(from: elsewhere))
+        let lesson = try XCTUnwrap(URL(string: "https://lugipod.com/meeting/lesson/abc"))
+        XCTAssertNil(AppRouter.feedPath(from: lesson))
+    }
+
+    func testAClipLinkOpensTheFeedAndSigningOutForgetsIt() {
+        let id = "3f2b8c1a-9d4e-4f6a-8b7c-0123456789ab"
+        let router = AppRouter()
+        router.tab = .friends
+        router.web = WebTarget(path: "/dashboard")
+        router.open(path: "/feed?clip=\(id)")
+        XCTAssertEqual(router.tab, .feed)
+        XCTAssertEqual(router.feedClip, id)
+        XCTAssertNil(router.web)
+
+        router.web = WebTarget(path: "/meeting/lesson/abc")
+        router.open(path: "/feed?clip=\(id)")
+        XCTAssertNotNil(router.web)                  // a link never ends a lesson
+
+        router.reset()
+        XCTAssertNil(router.web)
+        XCTAssertNil(router.feedClip)
+    }
+
+    func testHapticBridge() {
+        XCTAssertEqual(BridgeMessage(body: ["type": "haptic", "style": "success"]), .haptic("success"))
+        XCTAssertNil(BridgeMessage(body: ["type": "haptic", "style": "earthquake"]))
+        XCTAssertNil(BridgeMessage(body: ["type": "haptic"]))
+    }
+
     func testHomeDecodesGroupsWithEverythingTheCardShows() throws {
         let data = PreviewMode.response(method: "GET", path: "/api/native/student/home")
         let home = try API.decoder.decode(StudentHome.self, from: data)

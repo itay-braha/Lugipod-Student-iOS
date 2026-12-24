@@ -41,6 +41,9 @@ struct RootView: View {
             case .signedIn: MainTabView()
             }
         }
+        .onChange(of: auth.state) { old, new in
+            if old == .signedIn && new == .signedOut { router.reset() }
+        }
         .fullScreenCover(item: $router.web) { target in
             Group {
                 // The lesson room: native video on top, the lesson page below as the controls.

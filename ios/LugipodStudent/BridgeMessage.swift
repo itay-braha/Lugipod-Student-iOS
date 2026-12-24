@@ -15,6 +15,8 @@ enum BridgeMessage: Equatable {
     case sharedSolution(questionId: String?, step: Int)
     /// The feed asks for one of the app's own screens ("home" = the lessons, "lugichat").
     case openTab(String)
+    /// A small buzz: "light" | "success" | "warning" (the feed: right, wrong, saved, the day's goal).
+    case haptic(String)
 
     init?(body: Any) {
         guard let dict = body as? [String: Any], let type = dict["type"] as? String else { return nil }
@@ -35,6 +37,9 @@ enum BridgeMessage: Equatable {
         case "openTab":
             guard let tab = dict["tab"] as? String, ["home", "lugichat"].contains(tab) else { return nil }
             self = .openTab(tab)
+        case "haptic":
+            guard let style = dict["style"] as? String, ["light", "success", "warning"].contains(style) else { return nil }
+            self = .haptic(style)
         default: return nil
         }
     }

@@ -1,6 +1,7 @@
 import Foundation
 import Supabase
 import UIKit
+import WebKit
 
 /// The student login. The Supabase SDK refreshes the session; SessionVault keeps it on the device;
 /// everything else asks this object for a token.
@@ -162,6 +163,8 @@ final class AuthStore: ObservableObject {
         let wasIn = state == .signedIn
         lastSignOutReason = reason
         state = .signedOut
+        // The in-app web pages keep cookies and storage of their own: the next person on this device must not get them.
+        WKWebsiteDataStore.default().removeData(ofTypes: WKWebsiteDataStore.allWebsiteDataTypes(), modifiedSince: .distantPast) {}
         if wasIn && reason != "explicit" { Task { await AuthTelemetry.report("auto_signed_out", reason) } }
     }
 

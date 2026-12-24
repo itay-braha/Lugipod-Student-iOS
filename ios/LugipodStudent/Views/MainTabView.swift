@@ -192,6 +192,9 @@ struct MainTabView: View {
     }
     /// The feed's page is made on its first visit, so nothing plays behind the lessons screen.
     @State private var feedOpened = false
+    /// What the feed's page was loaded with (a link to a clip changes it), and a number that rebuilds the page.
+    @State private var feedPath = "/feed"
+    @State private var feedBuild = 0
     /// The feed is what the student sees: its tab, with nothing lying over it.
     private var feedShowing: Bool { feedOn && router.tab == .feed && router.web == nil && !router.showAlerts && !router.showTour && !sharedChat }
 
@@ -201,9 +204,10 @@ struct MainTabView: View {
             ZStack {
                 // the feed stays alive behind the other tabs (its place, its clip), and is told to hold still there
                 if feedOn && feedOpened {
-                    WebScreen(path: "/feed", showsClose: false, onMessage: { message in
+                    WebScreen(path: feedPath, showsClose: false, onMessage: { message in
                         if case .openTab(let tab) = message { router.tab = tab == "lugichat" ? .lugichat : .home }
                     }, controller: feedPage, edgeToEdge: Color(hex: 0x15114A))
+                    .id(feedBuild)
                     .opacity(router.tab == .feed ? 1 : 0)
                     .allowsHitTesting(router.tab == .feed)
                     .accessibilityHidden(router.tab != .feed)
@@ -224,11 +228,13 @@ struct MainTabView: View {
         .onChange(of: feedShowing) { _, showing in
             if showing { feedOpened = true }
             router.night = showing
-            feedPage.send(command: showing ? "feed-resume" : "feed-pause")
+            tellFeed()
         }
+        .onChange(of: router.feedClip) { _, _ in openFeedClip() }
         .onChange(of: home.data) { _, data in router.applyStart(home: data) }
         .onAppear {
             router.applyStart(home: home.data)
+            openFeedClip()   // a link that came before the tabs were there
             if feedShowing { feedOpened = true; router.night = true }
         }
         .onDisappear { router.night = false }
@@ -272,6 +278,13 @@ struct MainTabView: View {
                 Task { await refresh() }
                 Task { await ShareSync.renewIfNeeded() }
                 openSharedConversationIfAny()
+                // The page wakes itself when the app returns, even behind another tab: tell it again to hold still.
+                if !feedShowing {
+                    Task {
+                        try? await Task.sleep(nanoseconds: 700_000_000)
+                        if !feedShowing { tellFeed() }
+                    }
+                }
             } else if phase == .background {
                 Task { await Perf.shared.flush() }
             }
@@ -295,6 +308,25 @@ struct MainTabView: View {
                 .presentationDetents([.fraction(0.55), .large])
                 .presentationDragIndicator(.visible)
         }
+    }
+
+    private func tellFeed() {
+        feedPage.send(command: feedShowing ? "feed-resume" : "feed-pause")
+    }
+
+    /// A link to a clip: a page that is up is told, otherwise it is (re)loaded on that clip.
+    private func openFeedClip() {
+        guard let clip = router.feedClip else { return }
+        router.feedClip = nil
+        guard feedOn else { return }
+        if feedOpened && feedPage.canOpenClip {
+            feedPage.send(command: "feed-open", clip: clip)
+        } else {
+            feedPath = "/feed?clip=\(clip)"
+            feedBuild += 1
+        }
+        if feedShowing { feedOpened = true }
+        tellFeed()
     }
 
     /// The student shared a picture into a Lugichat conversation from another app (the Share extension): open that conversation now, and

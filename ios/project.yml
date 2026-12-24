@@ -72,6 +72,10 @@ targets:
         CFBundleDevelopmentRegion: he
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        # lugipod://feed?clip=<id>
+        CFBundleURLTypes:
+          - CFBundleURLName: com.itaybraha.lugipod
+            CFBundleURLSchemes: [lugipod]
         UILaunchScreen: {}
         UIUserInterfaceStyle: Light
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]

@@ -113,6 +113,24 @@ jobs:
             ls -la "$OUT"
           done
 
+      # Opens the real feed, switches tabs fast, goes to the background and back, and checks the feed is still there (FeedUITests).
+      - name: The feed survives tab switching and the background
+        env:
+          STORE_PASSWORD: ${{ secrets.APP_REVIEW_STUDENT_PASSWORD }}
+        run: |
+          set -o pipefail
+          UDID=${{ steps.sim.outputs.phone }}
+          if [ "${{ github.event.inputs.devices }}" = ipad ]; then UDID=${{ steps.sim.outputs.pad }}; fi
+          TEST_RUNNER_STORE_SHOTS_PASSWORD="$STORE_PASSWORD" TEST_RUNNER_STORE_SHOTS_DIR="$PWD/store/feed" \
+          xcodebuild test \
+            -project ios/LugipodStudent.xcodeproj -scheme LugipodStudentUI \
+            -only-testing:LugipodStudentUITests/FeedUITests \
+            -destination "id=$UDID" \
+            -derivedDataPath ios/.derived -clonedSourcePackagesDirPath ios/.spm \
+            -skipMacroValidation -skipPackagePluginValidation CODE_SIGNING_ALLOWED=NO \
+            > uitest-feed.log 2>&1 || { grep -E "error:|\*\* (BUILD|TEST)|failed|XCTAssert" uitest-feed.log | tail -60; exit 1; }
+          grep -E "Test Case|\*\* TEST" uitest-feed.log | tail -10
+
       - name: Remove the connection settings
         if: always()
         run: rm -f ios/Config/Secrets.xcconfig

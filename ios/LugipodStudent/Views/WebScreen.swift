@@ -1,4 +1,5 @@
 import Combine
+import Network
 import SafariServices
 import SwiftUI
 import WebKit
@@ -11,12 +12,53 @@ final class WebController: ObservableObject {
 
     /// The last command, said again once the page is up: a tab left while it was still loading must not start playing behind.
     fileprivate var last: String?
+    /// The page finished loading at least once, so it is there to hear a command.
+    fileprivate var ready = false
 
-    func send(command: String) {
-        last = command
-        let js = "window.dispatchEvent(new CustomEvent(\"lugipod-native\",{detail:{command:\"\(command)\"}}))"
+    /// True when the feed page itself is up. If not (still loading, or the student went on to a solution inside it), a clip is opened by
+    /// loading `/feed?clip=` instead: a command said now would be lost.
+    var canOpenClip: Bool {
+        guard ready, let web, !web.isLoading else { return false }
+        return web.url?.path == "/feed"
+    }
+
+    /// `clip` goes only with "feed-open", and only as a real uuid: nothing else from a link reaches the page's JavaScript.
+    func send(command: String, clip: String? = nil) {
+        var detail = ["command": command]
+        if let clip {
+            guard let id = UUID(uuidString: clip) else { return }
+            detail["clip"] = id.uuidString.lowercased()   // a one-off: never said again after a reload
+        } else {
+            last = command
+        }
+        guard let data = try? JSONSerialization.data(withJSONObject: detail),
+              let json = String(data: data, encoding: .utf8) else { return }
+        let js = "window.dispatchEvent(new CustomEvent(\"lugipod-native\",{detail:\(json)}))"
         web?.evaluateJavaScript(js, completionHandler: nil)
     }
+}
+
+/// The small buzzes a page asks for (BridgeMessage.haptic).
+@MainActor
+enum Haptics {
+    static func play(_ style: String) {
+        switch style {
+        case "light": UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        case "success": UINotificationFeedbackGenerator().notificationOccurred(.success)
+        case "warning": UINotificationFeedbackGenerator().notificationOccurred(.warning)
+        default: break
+        }
+    }
+}
+
+/// What the screen around a page needs to know about its loading.
+struct PageEvents {
+    var committed: () -> Void = {}
+    var finished: () -> Void = {}
+    /// `evenIfPainted`: the page on screen is gone or is a server error page, not just a later link that did not open.
+    var failed: (_ evenIfPainted: Bool) -> Void = { _ in }
+    /// iOS killed the page's process and it is loading again.
+    var restarted: () -> Void = {}
 }
 
 /// A Lugipod website page inside the app, for the screens that are not native yet (the level test, billing, the lesson page's
@@ -32,6 +74,7 @@ struct WebShell: UIViewRepresentable {
     var startedAt: Date = Date()
     var path: String = ""
     var background: UIColor?
+    var events = PageEvents()
 
     func makeCoordinator() -> Coordinator { Coordinator(onMessage: onMessage) }
 
@@ -57,17 +100,24 @@ struct WebShell: UIViewRepresentable {
         context.coordinator.path = path
         context.coordinator.web = web
         context.coordinator.controller = controller
+        context.coordinator.events = events
         controller?.web = web
+        controller?.ready = false
         web.load(request)
         return web
     }
 
     func updateUIView(_ web: WKWebView, context: Context) {
         context.coordinator.onMessage = onMessage
+        context.coordinator.events = events
         controller?.web = web
     }
 
+    @MainActor
     final class Coordinator: NSObject, WKUIDelegate, WKNavigationDelegate, WKScriptMessageHandler {
+        var events = PageEvents()
+        /// When the page's process was last killed, so a page that keeps dying ends on "try again" and not in a loop.
+        private var deaths: [Date] = []
         var onMessage: ((BridgeMessage) -> Void)?
         var startedAt = Date()
         var path = ""
@@ -97,11 +147,16 @@ struct WebShell: UIViewRepresentable {
 
         func userContentController(_ ucc: WKUserContentController, didReceive message: WKScriptMessage) {
             guard let msg = BridgeMessage(body: message.body) else { return }
+            if case .haptic(let style) = msg { Haptics.play(style); return }   // the same on every page
             DispatchQueue.main.async { self.onMessage?(msg) }
         }
 
+        func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) { events.committed() }
+
         // Perf: from opening the screen (the sign-in included) until the page first finished loading.
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+            controller?.ready = true
+            events.finished()
             Task { @MainActor [weak controller] in
                 try? await Task.sleep(nanoseconds: 800_000_000)
                 if let controller, let last = controller.last, last.hasPrefix("feed-") { controller.send(command: last) }
@@ -111,11 +166,50 @@ struct WebShell: UIViewRepresentable {
             Perf.record(kind: "web", path: path, status: 200, since: startedAt)
         }
 
-        // iOS may stop the page of a tab that waits in the background; without this it comes back blank.
-        func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { webView.reload() }
+        // A server error page (or a refused sign-in) is not a page: show "try again" instead.
+        func webView(_ webView: WKWebView, decidePolicyFor navigationResponse: WKNavigationResponse) async -> WKNavigationResponsePolicy {
+            guard navigationResponse.isForMainFrame, let response = navigationResponse.response as? HTTPURLResponse else { return .allow }
+            let signInRefused = response.statusCode >= 400 && response.url?.path == "/api/native/web-login"
+            guard response.statusCode >= 500 || signInRefused else { return .allow }
+            recordFailure()
+            events.failed(true)
+            return .cancel
+        }
 
-        func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) { recordFailure() }
-        func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) { recordFailure() }
+        // iOS may kill the page of a tab that waits in the background; without this it comes back blank. It is loaded again through a
+        // fresh sign-in (the page's cookie may be behind the app's login, and reusing an old one can end the login), into the same web
+        // view, on the page it was on.
+        func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+            controller?.ready = false
+            events.restarted()
+            let now = Date()
+            deaths = deaths.filter { now.timeIntervalSince($0) < 60 } + [now]
+            guard deaths.count <= 3 else { events.failed(true); return }
+            var next = path
+            if let url = webView.url, url.host == API.baseURL.host, !url.path.hasPrefix("/api/"),
+               let parts = URLComponents(url: url, resolvingAgainstBaseURL: false) {
+                next = parts.percentEncodedPath + (parts.percentEncodedQuery.map { "?\($0)" } ?? "")
+            }
+            Task { @MainActor [weak self, weak webView] in
+                do {
+                    let request = try await WebLogin.request(next: next)
+                    webView?.load(request)
+                } catch {
+                    self?.events.failed(true)
+                }
+            }
+        }
+
+        func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) { navigationFailed(error) }
+        func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) { navigationFailed(error) }
+        private func navigationFailed(_ error: Error) {
+            // Not failures: a navigation replaced by another one (-999), or one we (or WebKit) turned away on purpose (102).
+            let e = error as NSError
+            if e.domain == NSURLErrorDomain && e.code == NSURLErrorCancelled { return }
+            if e.domain == "WebKitErrorDomain" && e.code == 102 { return }
+            recordFailure()
+            events.failed(false)
+        }
         private func recordFailure() {
             guard !timed, !path.isEmpty else { return }
             timed = true
@@ -196,6 +290,38 @@ enum WebLogin {
     }
 }
 
+/// Tells when the network comes and goes (true = connected).
+enum Reachability {
+    static func changes() -> AsyncStream<Bool> {
+        AsyncStream { stream in
+            let monitor = NWPathMonitor()
+            monitor.pathUpdateHandler = { path in stream.yield(path.status == .satisfied) }
+            stream.onTermination = { _ in monitor.cancel() }
+            monitor.start(queue: DispatchQueue(label: "lugipod.network"))
+        }
+    }
+}
+
+/// Over a page until it has painted, so a tab is never a blank white rectangle. The spinner waits a moment: a quick load shows none.
+private struct PageLoading: View {
+    /// The colour of an edge-to-edge page (the feed); nil = the system background.
+    let night: Color?
+    let spinner: Bool
+
+    var body: some View {
+        ZStack {
+            (night ?? Color(.systemBackground)).ignoresSafeArea()
+            VStack(spacing: 14) {
+                Lugi(pose: .walk, height: 110)
+                ProgressView().tint(night == nil ? nil : .white).opacity(spinner ? 1 : 0)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("טוען")
+        .accessibilityIdentifier("page-loading")
+    }
+}
+
 /// A website page signed in with the native session. Full screen (with a close button) or embedded in a tab.
 struct WebScreen: View {
     let path: String
@@ -208,22 +334,28 @@ struct WebScreen: View {
     @State private var request: URLRequest?
     @State private var failed = false
     @State private var startedAt = Date()
+    /// The page's content arrived / has had a moment to be drawn (the loading view is gone).
+    @State private var committed = false
+    @State private var painted = false
+    @State private var spinner = false
+    /// Goes up with "try again": a new sign-in request and a new web view.
+    @State private var attempt = 0
+    /// Goes up with every new load of the page (a retry, or a reload after its process died): restarts the clocks.
+    @State private var cycle = 0
 
     var body: some View {
         ZStack(alignment: .topLeading) {
             (edgeToEdge ?? Color(.systemBackground)).ignoresSafeArea()
             if let request {
-                WebShell(request: request, onMessage: onMessage, controller: controller, startedAt: startedAt, path: path, background: edgeToEdge.map { UIColor($0) })
+                WebShell(request: request, onMessage: onMessage, controller: controller, startedAt: startedAt, path: path,
+                         background: edgeToEdge.map { UIColor($0) }, events: events)
+                    .id(attempt)
                     .ignoresSafeArea(edges: edgeToEdge == nil ? [] : .top)
-            } else if failed {
-                ContentUnavailableView {
-                    Label("לא הצלחנו לפתוח את העמוד", systemImage: "wifi.exclamationmark")
-                        .foregroundStyle(edgeToEdge == nil ? Color.primary : .white)
-                } actions: {
-                    Button("נסו שוב") { Task { await load() } }.buttonStyle(.borderedProminent)
-                }
-            } else {
-                ProgressView().tint(edgeToEdge == nil ? nil : .white).frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+            if failed {
+                failure
+            } else if !painted {
+                PageLoading(night: edgeToEdge, spinner: spinner).transition(.opacity)
             }
             if showsClose {
                 Button { dismiss() } label: {
@@ -237,12 +369,93 @@ struct WebScreen: View {
                 .padding(.horizontal, 12).padding(.top, 4)
             }
         }
-        .task { await load() }
+        // both run again when the screen comes back from behind a cover: a page that is already there is left alone
+        .task(id: attempt) { if request == nil && !failed { await load() } }
+        .task(id: cycle) { await watch() }
+    }
+
+    private var failure: some View {
+        ContentUnavailableView {
+            Label("לא הצלחנו לפתוח את העמוד", systemImage: "wifi.exclamationmark")
+                .foregroundStyle(edgeToEdge == nil ? Color.primary : .white)
+        } actions: {
+            Button("נסו שוב") { retry() }.buttonStyle(.borderedProminent)
+        }
+        // The network came back while this shows: try again by itself. Only after it was really gone, so a server error never loops.
+        .task {
+            var wasOffline = false
+            for await online in Reachability.changes() {
+                if !online {
+                    wasOffline = true
+                } else if wasOffline {
+                    retry()
+                    break
+                }
+            }
+        }
+    }
+
+    private var events: PageEvents {
+        PageEvents(
+            committed: {
+                committed = true
+                reveal(after: 1_200_000_000)        // if "finished" is slow (a big picture), do not hold the page back for it
+            },
+            finished: {
+                if committed { reveal(after: 150_000_000) }
+            },
+            failed: { evenIfPainted in fail(evenIfPainted: evenIfPainted) },
+            restarted: {
+                committed = false
+                painted = false
+                cycle += 1
+            })
+    }
+
+    private func reveal(after nanoseconds: UInt64) {
+        let load = cycle
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: nanoseconds)
+            guard load == cycle, !failed, !painted else { return }
+            withAnimation(.easeOut(duration: 0.2)) { painted = true }
+        }
+    }
+
+    /// The spinner after 0.6 s; "try again" if nothing at all arrived within 15 s.
+    private func watch() async {
+        guard !painted, !failed else { return }
+        spinner = false
+        do {
+            try await Task.sleep(nanoseconds: 600_000_000)
+            spinner = true
+            try await Task.sleep(nanoseconds: 14_400_000_000)
+        } catch { return }
+        if !committed && !painted { fail(evenIfPainted: false) }
+    }
+
+    private func fail(evenIfPainted: Bool) {
+        // A page the student can already see stays. The lesson page always stays: it holds the clock and the way out.
+        if painted && (!evenIfPainted || path.hasPrefix("/meeting")) { return }
+        failed = true
+        request = nil
+    }
+
+    private func retry() {
+        request = nil
+        failed = false
+        committed = false
+        painted = false
+        attempt += 1
+        cycle += 1
     }
 
     private func load() async {
-        failed = false
         startedAt = Date()
-        do { request = try await WebLogin.request(next: path) } catch { failed = true }
+        do {
+            let signedIn = try await WebLogin.request(next: path)
+            if !failed { request = signedIn }
+        } catch {
+            if !Task.isCancelled { failed = true }
+        }
     }
 }

@@ -129,6 +129,7 @@ struct LessonCallScreen: View {
                 if let q, q != sharedSolution { withAnimation(.easeOut(duration: 0.3)) { showPanel = true } }
                 sharedSolution = q
             case .openTab: break   // the feed page only
+            case .haptic: break    // played by WebShell itself
             }
         }, controller: page)
     }
