@@ -13,9 +13,36 @@ final class AppLogicTests: XCTestCase {
     func testRouterDestinations() {
         XCTAssertEqual(AppRouter.destination(for: "/home"), .tab(.home))
         XCTAssertEqual(AppRouter.destination(for: "/alerts"), .alerts)
+        XCTAssertEqual(AppRouter.destination(for: "/feed"), .tab(.feed))
         XCTAssertEqual(AppRouter.destination(for: "/lugichat"), .tab(.lugichat))
         XCTAssertEqual(AppRouter.destination(for: "/meeting/lesson/abc"), .web("/meeting/lesson/abc"))
         XCTAssertEqual(AppRouter.destination(for: "//evil.example"), .tab(.home))
+    }
+
+    func testOpensOnTheFeedUnlessALessonIsNear() throws {
+        XCTAssertEqual(AppRouter.startTab(home: nil), .feed)
+        var home = try API.decoder.decode(StudentHome.self, from: PreviewMode.response(method: "GET", path: "/api/native/student/home"))
+        XCTAssertEqual(AppRouter.startTab(home: home), .home)                                                  // the sample has a lesson on now
+        XCTAssertEqual(AppRouter.startTab(home: home, now: Date().addingTimeInterval(400 * 86_400)), .feed)   // nothing coming
+        home.feedFirst = false
+        XCTAssertEqual(AppRouter.startTab(home: home, now: Date().addingTimeInterval(400 * 86_400)), .home)   // turned off on the server
+    }
+
+    func testThePlaceTheStudentChoseIsKept() throws {
+        let home = try API.decoder.decode(StudentHome.self, from: PreviewMode.response(method: "GET", path: "/api/native/student/home"))
+        let router = AppRouter()
+        router.tab = .friends
+        router.applyStart(home: home)
+        XCTAssertEqual(router.tab, .friends)
+        let pushed = AppRouter()
+        pushed.open(path: "/feed")                  // a push that names the feed wins over the lesson rule
+        pushed.applyStart(home: home)
+        XCTAssertEqual(pushed.tab, .feed)
+    }
+
+    func testFeedBridge() {
+        XCTAssertEqual(BridgeMessage(body: ["type": "openTab", "tab": "home"]), .openTab("home"))
+        XCTAssertNil(BridgeMessage(body: ["type": "openTab", "tab": "settings"]))
     }
 
     func testHomeDecodesGroupsWithEverythingTheCardShows() throws {

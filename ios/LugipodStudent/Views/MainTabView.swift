@@ -100,13 +100,16 @@ struct AppTabBar: View {
     @Binding var selection: AppRouter.Tab
 
     private struct Item { let tab: AppRouter.Tab; let title: String; let icon: String; let color: Color }
-    private let items: [Item] = [
+    var feed = true
+    private var items: [Item] { [
+        // docs/FEED.md §7 (server repo): the feed first; the daily practice moved to עוד. With the feed off, the bar is as it was.
+        feed ? Item(tab: .feed, title: "לוגיפיד", icon: "play.square.stack.fill", color: Theme.brand600)
+             : Item(tab: .practice, title: "תרגול", icon: "flame.fill", color: Theme.brand600),
         Item(tab: .home, title: "הקבוצות", icon: "house.fill", color: Theme.brand600),
-        Item(tab: .practice, title: "תרגול", icon: "flame.fill", color: Theme.brand600),
         Item(tab: .lugichat, title: "לוגיצ׳אט", icon: "sparkles", color: Theme.orange500),
         Item(tab: .friends, title: "חברים", icon: "person.2.fill", color: Color(hex: 0xEC4899)),
         Item(tab: .more, title: "עוד", icon: "square.grid.2x2.fill", color: Theme.emerald600),
-    ]
+    ] }
 
     var body: some View {
         HStack(spacing: 0) {
@@ -178,12 +181,35 @@ struct MainTabView: View {
     @AppStorage("lugipod.tour.v1") private var tourSeen = false
     /** a picture shared into Lugichat from another app: its conversation opens natively, over the tabs */
     @State private var sharedChat = false
+    @StateObject private var feedPage = WebController()
+
+    /// The feed is on unless the server says otherwise (and never in the sample-data screenshots, which have no server).
+    private var feedOn: Bool {
+        #if DEBUG
+        if PreviewMode.isOn { return false }
+        #endif
+        return home.data?.feedFirst != false
+    }
+    /// The feed's page is made on its first visit, so nothing plays behind the lessons screen.
+    @State private var feedOpened = false
+    /// The feed is what the student sees: its tab, with nothing lying over it.
+    private var feedShowing: Bool { feedOn && router.tab == .feed && router.web == nil && !router.showAlerts && !router.showTour && !sharedChat }
 
     var body: some View {
         VStack(spacing: 0) {
             // Every tab keeps its own state (a half-finished chat, the question you are on) because the models live here, above the switch.
-            Group {
+            ZStack {
+                // the feed stays alive behind the other tabs (its place, its clip), and is told to hold still there
+                if feedOn && feedOpened {
+                    WebScreen(path: "/feed", showsClose: false, onMessage: { message in
+                        if case .openTab(let tab) = message { router.tab = tab == "lugichat" ? .lugichat : .home }
+                    }, controller: feedPage, edgeToEdge: Color(hex: 0x15114A))
+                    .opacity(router.tab == .feed ? 1 : 0)
+                    .allowsHitTesting(router.tab == .feed)
+                    .accessibilityHidden(router.tab != .feed)
+                }
                 switch router.tab {
+                case .feed: if feedOn { EmptyView() } else { HomeView() }
                 case .home: HomeView()
                 case .lugichat: WebScreen(path: "/lugichat", showsClose: false)
                 case .practice: DailyChallengeView()
@@ -192,9 +218,20 @@ struct MainTabView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            AppTabBar(selection: $router.tab)
+            AppTabBar(selection: $router.tab, feed: feedOn)
         }
         .background(ScreenBackground())
+        .onChange(of: feedShowing) { _, showing in
+            if showing { feedOpened = true }
+            router.night = showing
+            feedPage.send(command: showing ? "feed-resume" : "feed-pause")
+        }
+        .onChange(of: home.data) { _, data in router.applyStart(home: data) }
+        .onAppear {
+            router.applyStart(home: home.data)
+            if feedShowing { feedOpened = true; router.night = true }
+        }
+        .onDisappear { router.night = false }
         .tint(Theme.brand600)
         .environmentObject(inbox)
         .environmentObject(home)

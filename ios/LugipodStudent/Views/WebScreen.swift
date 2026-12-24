@@ -9,7 +9,11 @@ import WebKit
 final class WebController: ObservableObject {
     fileprivate weak var web: WKWebView?
 
+    /// The last command, said again once the page is up: a tab left while it was still loading must not start playing behind.
+    fileprivate var last: String?
+
     func send(command: String) {
+        last = command
         let js = "window.dispatchEvent(new CustomEvent(\"lugipod-native\",{detail:{command:\"\(command)\"}}))"
         web?.evaluateJavaScript(js, completionHandler: nil)
     }
@@ -27,6 +31,7 @@ struct WebShell: UIViewRepresentable {
     /// When the sign-in + page load started (for Perf), and which page it is.
     var startedAt: Date = Date()
     var path: String = ""
+    var background: UIColor?
 
     func makeCoordinator() -> Coordinator { Coordinator(onMessage: onMessage) }
 
@@ -41,9 +46,17 @@ struct WebShell: UIViewRepresentable {
         web.uiDelegate = context.coordinator
         web.navigationDelegate = context.coordinator
         web.isInspectable = true
+        if let background {
+            // an edge-to-edge page (the feed): no white flash while it loads or when it is pulled
+            web.isOpaque = false
+            web.backgroundColor = background
+            web.scrollView.backgroundColor = background
+            web.scrollView.bounces = false
+        }
         context.coordinator.startedAt = startedAt
         context.coordinator.path = path
         context.coordinator.web = web
+        context.coordinator.controller = controller
         controller?.web = web
         web.load(request)
         return web
@@ -60,6 +73,7 @@ struct WebShell: UIViewRepresentable {
         var path = ""
         private var timed = false
         weak var web: WKWebView?
+        weak var controller: WebController?
         private var tokenWatch: AnyCancellable?
         init(onMessage: ((BridgeMessage) -> Void)?) {
             self.onMessage = onMessage
@@ -88,10 +102,17 @@ struct WebShell: UIViewRepresentable {
 
         // Perf: from opening the screen (the sign-in included) until the page first finished loading.
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+            Task { @MainActor [weak controller] in
+                try? await Task.sleep(nanoseconds: 800_000_000)
+                if let controller, let last = controller.last, last.hasPrefix("feed-") { controller.send(command: last) }
+            }
             guard !timed, !path.isEmpty else { return }
             timed = true
             Perf.record(kind: "web", path: path, status: 200, since: startedAt)
         }
+
+        // iOS may stop the page of a tab that waits in the background; without this it comes back blank.
+        func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { webView.reload() }
 
         func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) { recordFailure() }
         func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) { recordFailure() }
@@ -181,6 +202,8 @@ struct WebScreen: View {
     var showsClose = true
     var onMessage: ((BridgeMessage) -> Void)?
     var controller: WebController?
+    /// A page that fills the screen to the top edge, on this colour (the feed).
+    var edgeToEdge: Color?
     @Environment(\.dismiss) private var dismiss
     @State private var request: URLRequest?
     @State private var failed = false
@@ -188,17 +211,19 @@ struct WebScreen: View {
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-            Color(.systemBackground).ignoresSafeArea()
+            (edgeToEdge ?? Color(.systemBackground)).ignoresSafeArea()
             if let request {
-                WebShell(request: request, onMessage: onMessage, controller: controller, startedAt: startedAt, path: path)
+                WebShell(request: request, onMessage: onMessage, controller: controller, startedAt: startedAt, path: path, background: edgeToEdge.map { UIColor($0) })
+                    .ignoresSafeArea(edges: edgeToEdge == nil ? [] : .top)
             } else if failed {
                 ContentUnavailableView {
                     Label("לא הצלחנו לפתוח את העמוד", systemImage: "wifi.exclamationmark")
+                        .foregroundStyle(edgeToEdge == nil ? Color.primary : .white)
                 } actions: {
                     Button("נסו שוב") { Task { await load() } }.buttonStyle(.borderedProminent)
                 }
             } else {
-                ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+                ProgressView().tint(edgeToEdge == nil ? nil : .white).frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             if showsClose {
                 Button { dismiss() } label: {

@@ -56,6 +56,8 @@ final class StoreShotsUITests: XCTestCase {
         // Home: the bottom bar appears, then the data.
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "לוגיצ׳אט")).firstMatch.waitForExistence(timeout: 60), "signed in")
         sleep(8)
+        shoot("00-feed")
+        tab(app, "הקבוצות"); sleep(3)
         shoot("01-home")
 
         // The group and its lessons.
@@ -69,7 +71,7 @@ final class StoreShotsUITests: XCTestCase {
             sleep(2)
         }
 
-        tab(app, "תרגול"); sleep(6); shoot("03-practice")
+        tab(app, "עוד"); sleep(1); tab(app, "תרגול יומי"); sleep(6); shoot("03-practice")
         tab(app, "לוגיצ׳אט"); sleep(4); shoot("04-lugichat")
         tab(app, "חברים"); sleep(6); shoot("05-friends")
         tab(app, "עוד"); sleep(4); shoot("06-more")

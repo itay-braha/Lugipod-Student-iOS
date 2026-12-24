@@ -19,6 +19,8 @@ struct MoreView: View {
                     VStack(spacing: 0) {
                         row("bell.fill", "התראות", color: Theme.brand600, badge: inbox.unread) { router.showAlerts = true }
                         divider
+                        row("flame.fill", "תרגול יומי", detail: "האתגר של היום והרצף", color: Theme.orange500) { router.tab = .practice }
+                        divider
                         row("calendar.badge.clock", "השעות שלי", detail: "מתי נוח לכם ללמוד", color: Theme.emerald600) { showAvailability = true }
                         divider
                         row("clock.arrow.circlepath", "השיעורים שלי", detail: "כל השיעורים והסיכומים, גם מקבוצות קודמות", color: Theme.brand500) { showHistory = true }

@@ -19,7 +19,7 @@ struct LugipodStudentApp: App {
                 .environmentObject(celebration)
                 .environment(\.layoutDirection, .rightToLeft)
                 .environment(\.locale, Locale(identifier: "he_IL"))
-                .preferredColorScheme(.light)
+                .preferredColorScheme(router.night ? .dark : .light)
                 .tint(Theme.brand600)
                 .onAppear { PushNotifications.shared.router = router }
         }

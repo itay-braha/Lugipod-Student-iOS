@@ -91,8 +91,9 @@ jobs:
               sleep 16
               xcrun simctl io "$UDID" screenshot "$OUT/$NAME.png"
             }
-            real 01-home
-            real 02-group SIMCTL_CHILD_LUGIPOD_GROUP=1
+            real 00-feed SIMCTL_CHILD_LUGIPOD_TAB=feed
+            real 01-home SIMCTL_CHILD_LUGIPOD_TAB=home
+            real 02-group SIMCTL_CHILD_LUGIPOD_TAB=home SIMCTL_CHILD_LUGIPOD_GROUP=1
             real 03-practice SIMCTL_CHILD_LUGIPOD_TAB=practice
             real 04-lugichat SIMCTL_CHILD_LUGIPOD_TAB=lugichat
             real 05-friends SIMCTL_CHILD_LUGIPOD_TAB=friends

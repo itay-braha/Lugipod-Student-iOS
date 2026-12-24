@@ -13,6 +13,8 @@ enum BridgeMessage: Equatable {
     case session(status: String, endsAt: Date?)
     /// The step-by-step solution the teacher is showing the room (nil = none): the app slides the page in when one starts.
     case sharedSolution(questionId: String?, step: Int)
+    /// The feed asks for one of the app's own screens ("home" = the lessons, "lugichat").
+    case openTab(String)
 
     init?(body: Any) {
         guard let dict = body as? [String: Any], let type = dict["type"] as? String else { return nil }
@@ -30,6 +32,9 @@ enum BridgeMessage: Equatable {
         case "sharedSolution":
             let q = dict["questionId"] as? String
             self = .sharedSolution(questionId: (q?.isEmpty ?? true) ? nil : q, step: (dict["step"] as? NSNumber)?.intValue ?? 0)
+        case "openTab":
+            guard let tab = dict["tab"] as? String, ["home", "lugichat"].contains(tab) else { return nil }
+            self = .openTab(tab)
         default: return nil
         }
     }

@@ -112,6 +112,8 @@ struct StudentHome: Decodable, Equatable {
     let lugichat: Quota?
     let unreadAlerts: Int
     var rescheduleVotes: [RescheduleVote]? = nil
+    /// false = the server turned the feed off (then the app opens on the groups, as before). Missing in an older saved copy.
+    var feedFirst: Bool? = nil
 }
 
 /// GET /api/native/student/group/<id>
