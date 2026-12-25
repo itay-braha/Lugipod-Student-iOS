@@ -43,6 +43,8 @@ final class AppLogicTests: XCTestCase {
     func testFeedBridge() {
         XCTAssertEqual(BridgeMessage(body: ["type": "openTab", "tab": "home"]), .openTab("home"))
         XCTAssertNil(BridgeMessage(body: ["type": "openTab", "tab": "settings"]))
+        XCTAssertEqual(BridgeMessage(body: ["type": "pageTop", "light": true]), .pageTop(light: true))
+        XCTAssertNil(BridgeMessage(body: ["type": "pageTop"]))
     }
 
     func testFeedClipLinks() throws {

@@ -128,7 +128,7 @@ struct LessonCallScreen: View {
                 // a new solution on the board: slide it in, like the website's side panel (the student can slide it away again)
                 if let q, q != sharedSolution { withAnimation(.easeOut(duration: 0.3)) { showPanel = true } }
                 sharedSolution = q
-            case .openTab: break   // the feed page only
+            case .openTab, .pageTop: break   // the feed page only
             case .haptic: break    // played by WebShell itself
             }
         }, controller: page)

@@ -17,6 +17,8 @@ enum BridgeMessage: Equatable {
     case openTab(String)
     /// A small buzz: "light" | "success" | "warning" (the feed: right, wrong, saved, the day's goal).
     case haptic(String)
+    /// The feed's page now on screen is light at its top (a question on yellow, a clip on paper): the clock and the battery turn dark.
+    case pageTop(light: Bool)
 
     init?(body: Any) {
         guard let dict = body as? [String: Any], let type = dict["type"] as? String else { return nil }
@@ -40,6 +42,9 @@ enum BridgeMessage: Equatable {
         case "haptic":
             guard let style = dict["style"] as? String, ["light", "success", "warning"].contains(style) else { return nil }
             self = .haptic(style)
+        case "pageTop":
+            guard let light = dict["light"] as? Bool else { return nil }
+            self = .pageTop(light: light)
         default: return nil
         }
     }

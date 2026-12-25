@@ -195,6 +195,8 @@ struct MainTabView: View {
     /// What the feed's page was loaded with (a link to a clip changes it), and a number that rebuilds the page.
     @State private var feedPath = "/feed"
     @State private var feedBuild = 0
+    /// The card on screen is light at its top: a dark clock, also inside the feed.
+    @State private var feedLight = false
     /// The feed is what the student sees: its tab, with nothing lying over it.
     private var feedShowing: Bool { feedOn && router.tab == .feed && router.web == nil && !router.showAlerts && !router.showTour && !sharedChat }
 
@@ -205,7 +207,11 @@ struct MainTabView: View {
                 // the feed stays alive behind the other tabs (its place, its clip), and is told to hold still there
                 if feedOn && feedOpened {
                     WebScreen(path: feedPath, showsClose: false, onMessage: { message in
-                        if case .openTab(let tab) = message { router.tab = tab == "lugichat" ? .lugichat : .home }
+                        switch message {
+                        case .openTab(let tab): router.tab = tab == "lugichat" ? .lugichat : .home
+                        case .pageTop(let light): feedLight = light
+                        default: break
+                        }
                     }, controller: feedPage, edgeToEdge: Color(hex: 0x15114A))
                     .id(feedBuild)
                     .opacity(router.tab == .feed ? 1 : 0)
@@ -227,9 +233,11 @@ struct MainTabView: View {
         .background(ScreenBackground())
         .onChange(of: feedShowing) { _, showing in
             if showing { feedOpened = true }
-            router.night = showing
+            router.night = showing && !feedLight
             tellFeed()
         }
+        .onChange(of: feedLight) { _, light in router.night = feedShowing && !light }
+        .onChange(of: feedBuild) { _, _ in feedLight = false }
         .onChange(of: router.feedClip) { _, _ in openFeedClip() }
         .onChange(of: router.feedChallenge) { _, _ in openFeedChallenge() }
         .onChange(of: home.data) { _, data in router.applyStart(home: data) }
@@ -237,7 +245,7 @@ struct MainTabView: View {
             router.applyStart(home: home.data)
             openFeedClip()   // a link that came before the tabs were there
             openFeedChallenge()
-            if feedShowing { feedOpened = true; router.night = true }
+            if feedShowing { feedOpened = true; router.night = !feedLight }
         }
         .onDisappear { router.night = false }
         .tint(Theme.brand600)
