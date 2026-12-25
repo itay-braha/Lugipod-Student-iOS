@@ -10,6 +10,9 @@ on:
       devices:
         description: "iphone, ipad or both"
         default: "iphone"
+      runner:
+        description: "macos-26, or macos-26-intel when GitHub has no arm64 machines to give"
+        default: "macos-26"
 
 env:
   XCODE_APP: /Applications/Xcode_26.6.app
@@ -17,7 +20,7 @@ env:
 jobs:
   shots:
     name: Photograph
-    runs-on: macos-26
+    runs-on: ${{ inputs.runner || 'macos-26' }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
@@ -34,7 +37,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ios/.spm
-          key: spm-${{ runner.os }}-${{ hashFiles('ios/project.yml') }}
+          key: spm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('ios/project.yml') }}
 
       - name: Real connection settings
         env:
