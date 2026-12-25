@@ -13,6 +13,9 @@ on:
       runner:
         description: "macos-26, or macos-26-intel when GitHub has no arm64 machines to give"
         default: "macos-26"
+      part:
+        description: "all, shots (the photographs) or tour (the test and the film)"
+        default: "all"
 
 env:
   XCODE_APP: /Applications/Xcode_26.6.app
@@ -72,6 +75,7 @@ jobs:
           xcodebuild build             -project ios/LugipodStudent.xcodeproj -scheme LugipodStudent             -destination "id=${{ steps.sim.outputs.phone }}"             -derivedDataPath ios/.derived -clonedSourcePackagesDirPath ios/.spm             -skipMacroValidation -skipPackagePluginValidation CODE_SIGNING_ALLOWED=NO             > build.log 2>&1 || { grep -E "error:" build.log | tail -40; exit 1; }
 
       - name: Photograph (iPhone 6.9 inch and iPad 13 inch)
+        if: inputs.part != 'tour'
         run: |
           set -o pipefail
           APP=ios/.derived/Build/Products/Debug-iphonesimulator/LugipodStudent.app
@@ -91,7 +95,7 @@ jobs:
               NAME="$1"; shift
               xcrun simctl terminate "$UDID" "$BUNDLE" >/dev/null 2>&1 || true
               env SIMCTL_CHILD_LUGIPOD_AUTOLOGIN_EMAIL=demo.student@lugipod.demo SIMCTL_CHILD_LUGIPOD_AUTOLOGIN_PASSWORD="${{ secrets.APP_REVIEW_STUDENT_PASSWORD }}" "$@" xcrun simctl launch "$UDID" "$BUNDLE" >/dev/null
-              sleep 16
+              sleep $([ "$(uname -m)" = arm64 ] && echo 16 || echo 35)
               xcrun simctl io "$UDID" screenshot "$OUT/$NAME.png"
             }
             real 00-feed SIMCTL_CHILD_LUGIPOD_TAB=feed
@@ -116,8 +120,31 @@ jobs:
             ls -la "$OUT"
           done
 
+      - id: photos
+        uses: actions/upload-artifact@v4
+        if: always() && inputs.part != 'tour'
+        continue-on-error: true
+        with:
+          name: store-photos-${{ github.run_number }}
+          path: |
+            store/iphone
+            store/ipad
+          if-no-files-found: ignore
+          overwrite: true
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.photos.outcome == 'failure'
+        continue-on-error: true
+        with:
+          name: store-photos-${{ github.run_number }}
+          path: |
+            store/iphone
+            store/ipad
+          if-no-files-found: ignore
+          overwrite: true
+
       # Opens the real feed, switches tabs fast, goes to the background and back, and checks the feed is still there (FeedUITests).
       - name: The feed survives tab switching and the background
+        if: inputs.part != 'shots'
         env:
           STORE_PASSWORD: ${{ secrets.APP_REVIEW_STUDENT_PASSWORD }}
         run: |
@@ -144,11 +171,23 @@ jobs:
         if: always()
         run: rm -f ios/Config/Secrets.xcconfig
 
-      - uses: actions/upload-artifact@v4
+      - id: film
+        uses: actions/upload-artifact@v4
         if: always()
+        continue-on-error: true
         with:
           name: store-shots-${{ github.run_number }}
           path: |
-            store
+            store/feed
             uitest-*.log
           if-no-files-found: ignore
+          overwrite: true
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.film.outcome == 'failure'
+        with:
+          name: store-shots-${{ github.run_number }}
+          path: |
+            store/feed
+            uitest-*.log
+          if-no-files-found: ignore
+          overwrite: true
