@@ -182,6 +182,7 @@ struct MainTabView: View {
     /** a picture shared into Lugichat from another app: its conversation opens natively, over the tabs */
     @State private var sharedChat = false
     @StateObject private var feedPage = WebController()
+    @State private var lastRefresh = Date.distantPast
 
     /// The feed is on unless the server says otherwise (and never in the sample-data screenshots, which have no server).
     private var feedOn: Bool {
@@ -285,7 +286,8 @@ struct MainTabView: View {
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
-                Task { await refresh() }
+                // a glance at another app and back is not a new visit
+                if Date().timeIntervalSince(lastRefresh) > 60 { Task { await refresh() } }
                 Task { await ShareSync.renewIfNeeded() }
                 openSharedConversationIfAny()
                 // The page wakes itself when the app returns, even behind another tab: tell it again to hold still.
@@ -360,11 +362,13 @@ struct MainTabView: View {
 
     /// Everything the first screens need, fetched at the same time (not one after another), then the other screens' data in the
     /// background, so opening any of them paints at once from the saved copy.
+    /// The daily practice is not here: its own screen asks for it when it is opened.
     private func refresh() async {
+        lastRefresh = Date()
         async let a: Void = inbox.load()
         async let h: Void = home.load()
-        async let d: Void = daily.loadIfNeeded()
-        _ = await (a, h, d)
+        _ = await (a, h)
+        if home.error != nil { lastRefresh = .distantPast }   // nothing came: coming back tries again at once
         await Prefetch.warm()
         await Perf.shared.flush()
     }

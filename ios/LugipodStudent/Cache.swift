@@ -14,6 +14,12 @@ enum LocalCache {
 
     static func read(_ name: String) -> Data? { try? Data(contentsOf: url(name)) }
 
+    /// How old the kept copy is; nil when there is none.
+    static func age(_ name: String) -> TimeInterval? {
+        guard let at = (try? FileManager.default.attributesOfItem(atPath: url(name).path))?[.modificationDate] as? Date else { return nil }
+        return Date().timeIntervalSince(at)
+    }
+
     static func write(_ name: String, _ data: Data) { try? data.write(to: url(name), options: .atomic) }
 
     @MainActor static func clearAll() {
@@ -25,7 +31,8 @@ enum LocalCache {
 
 /// The screens behind a tap (my hours, history, friends, profile, saved chats) are fetched in the background once the home is in, and
 /// kept with LocalCache under the same names their screens read. Opening any of them then paints at once from that copy while the
-/// screen asks for a fresh one. At most every three minutes, all at the same time, never in front of anything the student is waiting for.
+/// screen asks for a fresh one. Only copies that are missing or older than six hours (each screen refreshes its own copy when it is
+/// opened), at most every three minutes, all at the same time, never in front of anything the student is waiting for.
 @MainActor
 enum Prefetch {
     private static var lastRun: Date?
@@ -45,7 +52,7 @@ enum Prefetch {
         if let lastRun, Date().timeIntervalSince(lastRun) < 180 { return }
         lastRun = Date()
         await withTaskGroup(of: Void.self) { group in
-            for s in screens {
+            for s in screens where (LocalCache.age(s.cache) ?? .infinity) > 6 * 3600 {
                 group.addTask {
                     if let raw = try? await API.request("GET", s.path) { LocalCache.write(s.cache, raw) }
                 }

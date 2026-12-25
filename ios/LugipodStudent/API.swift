@@ -41,13 +41,19 @@ enum API {
 
     /// Postgres timestamps come as `2026-11-04T09:19:00+00:00`, sometimes with fractional seconds.
     static func parseDate(_ s: String) -> Date? {
-        let plain = ISO8601DateFormatter()
-        plain.formatOptions = [.withInternetDateTime]
-        if let d = plain.date(from: s) { return d }
-        let frac = ISO8601DateFormatter()
-        frac.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        return frac.date(from: s)
+        plainDate.date(from: s) ?? fractionalDate.date(from: s)
     }
+    // Made once: a formatter is slow to make, and one screen reads hundreds of dates.
+    private static let plainDate: ISO8601DateFormatter = {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime]
+        return f
+    }()
+    private static let fractionalDate: ISO8601DateFormatter = {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return f
+    }()
 
     static func request(_ method: String, _ path: String, json: [String: Any]? = nil, authorized: Bool = true, timeout: TimeInterval = 20, retried: Bool = false) async throws -> Data {
         #if DEBUG

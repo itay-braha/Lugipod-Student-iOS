@@ -88,7 +88,9 @@ struct WebShell: UIViewRepresentable {
         web.allowsBackForwardNavigationGestures = true
         web.uiDelegate = context.coordinator
         web.navigationDelegate = context.coordinator
+        #if DEBUG
         web.isInspectable = true
+        #endif
         if let background {
             // an edge-to-edge page (the feed): no white flash while it loads or when it is pulled
             web.isOpaque = false
@@ -220,7 +222,10 @@ struct WebShell: UIViewRepresentable {
         func webView(_ webView: WKWebView, requestMediaCapturePermissionFor origin: WKSecurityOrigin,
                      initiatedByFrame frame: WKFrameInfo, type: WKMediaCaptureType,
                      decisionHandler: @escaping (WKPermissionDecision) -> Void) {
-            decisionHandler(.grant)
+            // Our pages and the lesson's video room open the camera without asking again; anybody else has to ask.
+            let host = origin.host.lowercased()
+            let ours = ["lugipod.com", "daily.co"].contains { host == $0 || host.hasSuffix("." + $0) }
+            decisionHandler(ours ? .grant : .prompt)
         }
 
         // target="_blank" links (a lesson file, the picture of a question) open in a viewer ON TOP of the page, with "Done" to come
