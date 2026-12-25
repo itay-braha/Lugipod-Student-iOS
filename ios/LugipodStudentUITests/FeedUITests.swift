@@ -75,6 +75,26 @@ final class FeedUITests: XCTestCase {
         XCTAssertEqual(app.state, .runningForeground)
     }
 
+    /// A page that did not open must not stay that way: coming back to its tab tries again, without a press on "try again".
+    func testAFeedThatFailedComesBackByItself() throws {
+        guard let password = ProcessInfo.processInfo.environment["STORE_SHOTS_PASSWORD"], !password.isEmpty else {
+            throw XCTSkip("needs the demo account: runs only in the Store screenshots workflow")
+        }
+        let app = XCUIApplication()
+        app.launchEnvironment["LUGIPOD_AUTOLOGIN_EMAIL"] = "demo.student@lugipod.demo"
+        app.launchEnvironment["LUGIPOD_AUTOLOGIN_PASSWORD"] = password
+        app.launchEnvironment["LUGIPOD_TAB"] = "feed"
+        app.launchEnvironment["LUGIPOD_WEB_FAIL_ONCE"] = "1"
+        app.launch()
+        XCTAssertTrue(app.buttons["נסו שוב"].firstMatch.waitForExistence(timeout: 60), "the forced failure shows")
+        shoot("01-failed")
+        tab(app, "הקבוצות")
+        tab(app, "לוגיפיד")
+        XCTAssertTrue(waitForPage(app), "the feed opened by itself")
+        XCTAssertFalse(app.buttons["נסו שוב"].firstMatch.exists)
+        shoot("01-came-back")
+    }
+
     /// Uses the app the way a student does, photographs every step, and does not stop at the first thing that is missing: the feed (tapping
     /// through a clip, going on, a question), then every other place of the app that existed before the feed.
     func testTourOfTheWholeApp() throws {

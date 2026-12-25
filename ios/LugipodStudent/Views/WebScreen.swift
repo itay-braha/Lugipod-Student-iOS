@@ -330,7 +330,10 @@ struct WebScreen: View {
     var controller: WebController?
     /// A page that fills the screen to the top edge, on this colour (the feed).
     var edgeToEdge: Color?
+    /// On screen now, and not alive behind another tab. A page that failed is tried again when the student comes back to it.
+    var active = true
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
     @State private var request: URLRequest?
     @State private var failed = false
     @State private var startedAt = Date()
@@ -342,6 +345,8 @@ struct WebScreen: View {
     @State private var attempt = 0
     /// Goes up with every new load of the page (a retry, or a reload after its process died): restarts the clocks.
     @State private var cycle = 0
+    /// The app was in the background while "could not open" was showing.
+    @State private var leftWhileFailed = false
 
     var body: some View {
         ZStack(alignment: .topLeading) {
@@ -372,6 +377,15 @@ struct WebScreen: View {
         // both run again when the screen comes back from behind a cover: a page that is already there is left alone
         .task(id: attempt) { if request == nil && !failed { await load() } }
         .task(id: cycle) { await watch() }
+        // Coming back is a reason to try again by itself. Each return tries once, so a server error never loops.
+        .onChange(of: active) { _, now in if now && failed { retry() } }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .background { leftWhileFailed = failed }
+            if phase == .active && leftWhileFailed {
+                leftWhileFailed = false
+                if failed && active { retry() }
+            }
+        }
     }
 
     private var failure: some View {
@@ -399,6 +413,7 @@ struct WebScreen: View {
         PageEvents(
             committed: {
                 committed = true
+                failed = false          // it came late, after "could not open": it is still the page the student wants
                 reveal(after: 1_200_000_000)        // if "finished" is slow (a big picture), do not hold the page back for it
             },
             finished: {
@@ -421,7 +436,8 @@ struct WebScreen: View {
         }
     }
 
-    /// The spinner after 0.6 s; "try again" if nothing at all arrived within 15 s.
+    /// The spinner after 0.6 s; "try again" if nothing at all arrived within 15 s. The load goes on behind it: on a slow connection the
+    /// page opens by itself when it arrives.
     private func watch() async {
         guard !painted, !failed else { return }
         spinner = false
@@ -430,7 +446,7 @@ struct WebScreen: View {
             spinner = true
             try await Task.sleep(nanoseconds: 14_400_000_000)
         } catch { return }
-        if !committed && !painted { fail(evenIfPainted: false) }
+        if !committed && !painted { failed = true }
     }
 
     private func fail(evenIfPainted: Bool) {
@@ -449,11 +465,19 @@ struct WebScreen: View {
         cycle += 1
     }
 
+    #if DEBUG
+    /// For the UI test: the first page does not open.
+    private static var failOnce = ProcessInfo.processInfo.environment["LUGIPOD_WEB_FAIL_ONCE"] == "1"
+    #endif
+
     private func load() async {
         startedAt = Date()
         do {
+            #if DEBUG
+            if Self.failOnce { Self.failOnce = false; throw URLError(.timedOut) }
+            #endif
             let signedIn = try await WebLogin.request(next: path)
-            if !failed { request = signedIn }
+            if !Task.isCancelled { request = signedIn }
         } catch {
             if !Task.isCancelled { failed = true }
         }

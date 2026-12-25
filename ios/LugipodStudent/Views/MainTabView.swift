@@ -212,7 +212,7 @@ struct MainTabView: View {
                         case .pageTop(let light): feedLight = light
                         default: break
                         }
-                    }, controller: feedPage, edgeToEdge: Color(hex: 0x15114A))
+                    }, controller: feedPage, edgeToEdge: Color(hex: 0x15114A), active: router.tab == .feed)
                     .id(feedBuild)
                     .opacity(router.tab == .feed ? 1 : 0)
                     .allowsHitTesting(router.tab == .feed)
