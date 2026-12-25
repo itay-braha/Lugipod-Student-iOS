@@ -38,11 +38,14 @@ actor Perf {
     /// Records one timing. Never throws, never waits for the network.
     nonisolated static func record(kind: String = "api", method: String? = nil, path: String, status: Int, since start: Date, tokenMs: Int? = nil, bytes: Int? = nil) {
         #if DEBUG
-        if PreviewMode.isOn { return }
-        #endif
+        // Only real installs report: the test machines (simulators abroad) used to be mixed in, and made the feed look four seconds slow.
+        DebugLog.write("perf \(kind) \(Self.clean(path)) \(status) \(Int(Date().timeIntervalSince(start) * 1000)) ms")
+        return
+        #else
         let item = Item(kind: kind, method: method, path: Self.clean(path), status: status, totalMs: Int(Date().timeIntervalSince(start) * 1000),
                         tokenMs: tokenMs, bytes: bytes, at: Int64(start.timeIntervalSince1970 * 1000))
         Task { await shared.add(item) }
+        #endif
     }
 
     /// `/api/native/student/group/1b2c…?x=1` → `/api/native/student/group/:id` (no ids, no query).
