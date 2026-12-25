@@ -97,7 +97,13 @@ final class FeedUITests: XCTestCase {
         let box = app.webViews.textFields.firstMatch
         XCTAssertTrue(box.waitForExistence(timeout: 10), "the place to write")
         box.tap()
-        box.typeText("2+2")
+        // the keyboard of a slow test machine can swallow the first letters: leave only once they are really in the box
+        for _ in 0..<3 where box.value as? String != "2+2" {
+            box.typeText("2+2")
+            sleep(2)
+        }
+        XCTAssertEqual(box.value as? String, "2+2", "written before leaving")
+        shoot("05-lugichat-writing")
         tab(app, "לוגיפיד")
         sleep(2)
         shoot("05-feed-between")
