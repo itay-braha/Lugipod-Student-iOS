@@ -74,4 +74,54 @@ final class FeedUITests: XCTestCase {
         shoot("04-lugichat")
         XCTAssertEqual(app.state, .runningForeground)
     }
+
+    /// Uses the app the way a student does, photographs every step, and does not stop at the first thing that is missing: the feed (tapping
+    /// through a clip, going on, a question), then every other place of the app that existed before the feed.
+    func testTourOfTheWholeApp() throws {
+        guard let password = ProcessInfo.processInfo.environment["STORE_SHOTS_PASSWORD"], !password.isEmpty else {
+            throw XCTSkip("needs the demo account: runs only in the Store screenshots workflow")
+        }
+        continueAfterFailure = true
+        let app = XCUIApplication()
+        app.launchEnvironment["LUGIPOD_AUTOLOGIN_EMAIL"] = "demo.student@lugipod.demo"
+        app.launchEnvironment["LUGIPOD_AUTOLOGIN_PASSWORD"] = password
+        app.launchEnvironment["LUGIPOD_TAB"] = "feed"
+        app.launch()
+        XCTAssertTrue(app.buttons["לוגיפיד"].firstMatch.waitForExistence(timeout: 60), "signed in")
+        XCTAssertTrue(waitForPage(app), "the feed has content")
+
+        let web = app.webViews.firstMatch
+        for card in 1...7 {
+            sleep(3)
+            shoot(String(format: "t%02d-feed", card))
+            if card <= 2 {
+                // a tap on the left goes on inside the clip
+                for _ in 0..<3 { web.coordinate(withNormalizedOffset: CGVector(dx: 0.12, dy: 0.45)).tap(); usleep(900_000) }
+                shoot(String(format: "t%02d-feed-inside", card))
+            }
+            web.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.72)).press(forDuration: 0.05, thenDragTo: web.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.15)))
+        }
+
+        tab(app, "הקבוצות"); sleep(5); shoot("u01-groups")
+        tab(app, "לוגיצ׳אט"); XCTAssertTrue(waitForPage(app), "Lugichat has content"); shoot("u02-lugichat")
+        tab(app, "חברים"); sleep(5); shoot("u03-friends")
+        tab(app, "עוד"); sleep(3); shoot("u04-more")
+        for (n, name) in ["תרגול יומי", "השעות שלי", "השיעורים שלי"].enumerated() {
+            tab(app, "עוד"); sleep(1)
+            let row = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", name)).firstMatch
+            XCTAssertTrue(row.waitForExistence(timeout: 8), name)
+            row.tap(); sleep(6)
+            shoot("u1\(n)-screen")
+            // a covering screen closes with its first button; a tab needs nothing
+            if !app.buttons["לוגיפיד"].firstMatch.isHittable {
+                for close in ["סגירה", "סגור", "חזרה", "ביטול"] where app.buttons[close].firstMatch.exists { app.buttons[close].firstMatch.tap(); break }
+                sleep(1)
+                if !app.buttons["לוגיפיד"].firstMatch.isHittable { app.buttons.firstMatch.tap(); sleep(1) }
+            }
+        }
+        tab(app, "לוגיפיד")
+        XCTAssertTrue(waitForPage(app), "back in the feed")
+        shoot("u20-back-in-feed")
+        XCTAssertEqual(app.state, .runningForeground)
+    }
 }

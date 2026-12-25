@@ -121,6 +121,12 @@ jobs:
           set -o pipefail
           UDID=${{ steps.sim.outputs.phone }}
           if [ "${{ github.event.inputs.devices }}" = ipad ]; then UDID=${{ steps.sim.outputs.pad }}; fi
+          mkdir -p store/feed
+          # what a student sees, as a film
+          xcrun simctl boot "$UDID" >/dev/null 2>&1 || true
+          xcrun simctl io "$UDID" recordVideo --codec h264 --force store/feed/tour.mp4 >/dev/null 2>&1 &
+          REC=$!
+          trap 'kill -INT $REC 2>/dev/null; wait $REC 2>/dev/null || true' EXIT
           TEST_RUNNER_STORE_SHOTS_PASSWORD="$STORE_PASSWORD" TEST_RUNNER_STORE_SHOTS_DIR="$PWD/store/feed" \
           xcodebuild test \
             -project ios/LugipodStudent.xcodeproj -scheme LugipodStudentUI \
