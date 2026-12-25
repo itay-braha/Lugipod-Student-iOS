@@ -101,11 +101,15 @@ final class FeedUITests: XCTestCase {
         tab(app, "לוגיפיד")
         sleep(2)
         shoot("05-feed-between")
+        XCTAssertFalse(app.keyboards.firstMatch.exists, "the keyboard closed with the page it belongs to")
         tab(app, "לוגיצ׳אט")
         usleep(400_000)
         XCTAssertFalse(loading.exists, "no loading view on the way back")
         XCTAssertEqual(box.value as? String, "2+2", "what was written is still there")
         shoot("05-lugichat-again")
+        box.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), "one press and writing goes on")
+        XCTAssertEqual(box.value as? String, "2+2", "still there while writing")
     }
 
     /// A page that did not open must not stay that way: coming back to its tab tries again, without a press on "try again".

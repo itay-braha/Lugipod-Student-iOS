@@ -253,6 +253,8 @@ struct MainTabView: View {
             tellFeed()
         }
         .onChange(of: router.tab) { old, tab in
+            // the pages stay alive when they are left, so the keyboard of the one that was left has to be closed here
+            UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
             if old == .lugichat { chatLeft = Date() }
             if tab == .lugichat {
                 renewChatIfOld()
