@@ -182,6 +182,14 @@ struct MainTabView: View {
     /** a picture shared into Lugichat from another app: its conversation opens natively, over the tabs */
     @State private var sharedChat = false
     @StateObject private var feedPage = WebController()
+    /// Lugichat's page stays alive behind the other tabs too: the conversation, a half-written question, and no waiting. It is made
+    /// quietly after the first screen is up, so even the first press finds it there.
+    @StateObject private var chatPage = WebController()
+    @State private var chatOpened = false
+    /// A number that rebuilds the page, and when the student last left it: after half an hour it is loaded again (behind the tabs, the
+    /// conversation comes back by itself), so nobody talks to Lugi through a page older than the website.
+    @State private var chatBuild = 0
+    @State private var chatLeft = Date()
     @State private var lastRefresh = Date.distantPast
 
     /// The feed is on unless the server says otherwise (and never in the sample-data screenshots, which have no server).
@@ -219,10 +227,17 @@ struct MainTabView: View {
                     .allowsHitTesting(router.tab == .feed)
                     .accessibilityHidden(router.tab != .feed)
                 }
+                if chatOpened {
+                    WebScreen(path: "/lugichat", showsClose: false, controller: chatPage, active: router.tab == .lugichat)
+                        .id(chatBuild)
+                        .opacity(router.tab == .lugichat ? 1 : 0)
+                        .allowsHitTesting(router.tab == .lugichat)
+                        .accessibilityHidden(router.tab != .lugichat)
+                }
                 switch router.tab {
                 case .feed: if feedOn { EmptyView() } else { HomeView() }
                 case .home: HomeView()
-                case .lugichat: WebScreen(path: "/lugichat", showsClose: false)
+                case .lugichat: EmptyView()
                 case .practice: DailyChallengeView()
                 case .friends: FriendsView()
                 case .more: MoreView()
@@ -237,6 +252,19 @@ struct MainTabView: View {
             router.night = showing && !feedLight
             tellFeed()
         }
+        .onChange(of: router.tab) { old, tab in
+            if old == .lugichat { chatLeft = Date() }
+            if tab == .lugichat {
+                renewChatIfOld()
+                chatOpened = true
+            }
+            if old == .lugichat || tab == .lugichat { tellChat() }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didReceiveMemoryWarningNotification)) { _ in
+            // the phone is short of memory: the page the student is not looking at goes first, and is made again when they come to it
+            if router.tab != .lugichat { chatOpened = false }
+        }
+        .task { await prepareChat() }
         .onChange(of: feedLight) { _, light in router.night = feedShowing && !light }
         .onChange(of: feedBuild) { _, _ in feedLight = false }
         .onChange(of: router.feedClip) { _, _ in openFeedClip() }
@@ -247,6 +275,7 @@ struct MainTabView: View {
             openFeedClip()   // a link that came before the tabs were there
             openFeedChallenge()
             if feedShowing { feedOpened = true; router.night = !feedLight }
+            if router.tab == .lugichat { chatOpened = true; tellChat() }
         }
         .onDisappear { router.night = false }
         .tint(Theme.brand600)
@@ -290,6 +319,7 @@ struct MainTabView: View {
                 if Date().timeIntervalSince(lastRefresh) > 60 { Task { await refresh() } }
                 Task { await ShareSync.renewIfNeeded() }
                 openSharedConversationIfAny()
+                if router.tab != .lugichat { renewChatIfOld() }
                 // The page wakes itself when the app returns, even behind another tab: tell it again to hold still.
                 if !feedShowing {
                     Task {
@@ -324,6 +354,35 @@ struct MainTabView: View {
 
     private func tellFeed() {
         feedPage.send(command: feedShowing ? "feed-resume" : "feed-pause")
+    }
+
+    /// Behind the other tabs the page rests (the live fox does not draw); on the way back it opens a conversation chosen elsewhere.
+    private func tellChat() {
+        chatPage.send(command: router.tab == .lugichat ? "chat-show" : "chat-hide")
+    }
+
+    private func renewChatIfOld() {
+        guard chatOpened, Date().timeIntervalSince(chatLeft) > 30 * 60 else { return }
+        chatLeft = Date()
+        chatBuild += 1
+    }
+
+    /// Once per launch, when the first screen has what it needs. Not on a phone with little memory: there the page is made when asked for.
+    private func prepareChat() async {
+        #if DEBUG
+        if PreviewMode.isOn { return }
+        #endif
+        guard ProcessInfo.processInfo.physicalMemory > 2_500_000_000 else { return }
+        for _ in 0..<40 {
+            if chatOpened || Task.isCancelled { return }
+            if feedShowing ? feedPage.ready : home.data != nil { break }
+            try? await Task.sleep(nanoseconds: 500_000_000)
+        }
+        try? await Task.sleep(nanoseconds: 1_500_000_000)
+        guard !chatOpened, !Task.isCancelled else { return }
+        chatLeft = Date()
+        tellChat()
+        chatOpened = true
     }
 
     /// A link to a clip: a page that is up is told, otherwise it is (re)loaded on that clip.

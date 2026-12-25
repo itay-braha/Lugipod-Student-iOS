@@ -13,7 +13,7 @@ final class WebController: ObservableObject {
     /// The last command, said again once the page is up: a tab left while it was still loading must not start playing behind.
     fileprivate var last: String?
     /// The page finished loading at least once, so it is there to hear a command.
-    fileprivate var ready = false
+    fileprivate(set) var ready = false
 
     /// True when the feed page itself is up. If not (still loading, or the student went on to a solution inside it), a clip is opened by
     /// loading `/feed?clip=` instead: a command said now would be lost.
@@ -161,7 +161,7 @@ struct WebShell: UIViewRepresentable {
             events.finished()
             Task { @MainActor [weak controller] in
                 try? await Task.sleep(nanoseconds: 800_000_000)
-                if let controller, let last = controller.last, last.hasPrefix("feed-") { controller.send(command: last) }
+                if let controller, let last = controller.last, last.hasPrefix("feed-") || last.hasPrefix("chat-") { controller.send(command: last) }
             }
             guard !timed, !path.isEmpty else { return }
             timed = true
@@ -295,6 +295,28 @@ enum WebLogin {
     }
 }
 
+/// The first web page of a launch pays for starting WebKit and for the connection to the site. This does both while the login is still
+/// being read, so the feed's page finds them ready. Nothing is signed in here and nothing is kept.
+@MainActor
+enum WebWarmUp {
+    private static var view: WKWebView?
+
+    static func start() {
+        guard view == nil, AppConfig.isConfigured else { return }
+        #if DEBUG
+        if PreviewMode.isOn { return }
+        #endif
+        let web = WKWebView(frame: .zero, configuration: WKWebViewConfiguration())
+        view = web
+        let site = API.baseURL.absoluteString
+        web.loadHTMLString("<link rel=\"preconnect\" href=\"\(site)\"><link rel=\"preconnect\" href=\"\(site)\" crossorigin>", baseURL: API.baseURL)
+        Task {
+            try? await Task.sleep(nanoseconds: 8_000_000_000)
+            view = nil
+        }
+    }
+}
+
 /// Tells when the network comes and goes (true = connected).
 enum Reachability {
     static func changes() -> AsyncStream<Bool> {
@@ -357,7 +379,7 @@ struct WebScreen: View {
         ZStack(alignment: .topLeading) {
             (edgeToEdge ?? Color(.systemBackground)).ignoresSafeArea()
             if let request {
-                WebShell(request: request, onMessage: onMessage, controller: controller, startedAt: startedAt, path: path,
+                WebShell(request: request, onMessage: heard, controller: controller, startedAt: startedAt, path: path,
                          background: edgeToEdge.map { UIColor($0) }, events: events)
                     .id(attempt)
                     .ignoresSafeArea(edges: edgeToEdge == nil ? [] : .top)
@@ -412,6 +434,15 @@ struct WebScreen: View {
                 }
             }
         }
+    }
+
+    /// The feed says "pageTop" when its first card is up: the loading view goes at once, without waiting for the pictures behind it.
+    private func heard(_ message: BridgeMessage) {
+        if case .pageTop = message, !painted {
+            reveal(after: 60_000_000)
+            Perf.record(kind: "screen", path: path, status: 200, since: startedAt)
+        }
+        onMessage?(message)
     }
 
     private var events: PageEvents {

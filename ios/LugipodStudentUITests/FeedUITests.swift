@@ -75,6 +75,39 @@ final class FeedUITests: XCTestCase {
         XCTAssertEqual(app.state, .runningForeground)
     }
 
+    /// Lugichat is there at once: its page is made behind the feed, and it stays, with what the student has written, behind the other tabs.
+    func testLugichatIsReadyAndKeepsWhatWasWritten() throws {
+        guard let password = ProcessInfo.processInfo.environment["STORE_SHOTS_PASSWORD"], !password.isEmpty else {
+            throw XCTSkip("needs the demo account: runs only in the Store screenshots workflow")
+        }
+        let app = XCUIApplication()
+        app.launchEnvironment["LUGIPOD_AUTOLOGIN_EMAIL"] = "demo.student@lugipod.demo"
+        app.launchEnvironment["LUGIPOD_AUTOLOGIN_PASSWORD"] = password
+        app.launchEnvironment["LUGIPOD_TAB"] = "feed"
+        app.launch()
+        XCTAssertTrue(app.buttons["לוגיפיד"].firstMatch.waitForExistence(timeout: 60), "signed in")
+        XCTAssertTrue(waitForPage(app), "the feed has content")
+        sleep(12)   // the page is made behind the feed
+
+        let loading = app.descendants(matching: .any)["page-loading"]
+        tab(app, "לוגיצ׳אט")
+        usleep(400_000)
+        shoot("05-lugichat-at-once")
+        XCTAssertFalse(loading.exists, "no loading view on the first press")
+        let box = app.webViews.textFields.firstMatch
+        XCTAssertTrue(box.waitForExistence(timeout: 10), "the place to write")
+        box.tap()
+        box.typeText("2+2")
+        tab(app, "לוגיפיד")
+        sleep(2)
+        shoot("05-feed-between")
+        tab(app, "לוגיצ׳אט")
+        usleep(400_000)
+        XCTAssertFalse(loading.exists, "no loading view on the way back")
+        XCTAssertEqual(box.value as? String, "2+2", "what was written is still there")
+        shoot("05-lugichat-again")
+    }
+
     /// A page that did not open must not stay that way: coming back to its tab tries again, without a press on "try again".
     func testAFeedThatFailedComesBackByItself() throws {
         guard let password = ProcessInfo.processInfo.environment["STORE_SHOTS_PASSWORD"], !password.isEmpty else {
