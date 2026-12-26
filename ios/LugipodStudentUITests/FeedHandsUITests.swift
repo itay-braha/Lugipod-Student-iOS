@@ -180,29 +180,19 @@ final class FeedHandsUITests: XCTestCase {
         let web = app.webViews.firstMatch
         let size = web.frame.size
         let at = { (x: Double, y: Double) in web.coordinate(withNormalizedOffset: CGVector(dx: x, dy: y)) }
-        /// what lies in the lower part of the page and is wide enough to be an answer
-        let answers = { () -> [XCUIElement] in
-            app.webViews.buttons.allElementsBoundByIndex.filter { b in
-                let f = b.frame
-                return f.width > 70 && f.height > 36 && f.midY > size.height * 0.45 && f.midY < size.height && f.minX >= 0 && b.isEnabled && b.label != "הלאה"
-            }
-        }
         app.open(URL(string: "lugipod://feed?clip=b128eb12-c3be-4d90-bf29-fc07588fe5d4")!)
         sleep(3)
         shoot("l01-opened")
-        // on, moment by moment, until it asks
-        var first = answers()
-        for _ in 0..<4 where first.count < 2 { at(0.08, 0.3).tap(); usleep(900_000); first = answers() }
+        // it plays by itself until it asks: where is the reflection of (2,4)?
+        let one = app.webViews.buttons.matching(NSPredicate(format: "label CONTAINS '4' AND label CONTAINS '2'")).firstMatch
+        note(one.waitForExistence(timeout: 45), "live clip: it asked")
         shoot("l02-asks")
-        // answers stand together and look alike; a lone wide button is something else
-        let choicesInClip = first.filter { one in first.filter { abs($0.frame.height - one.frame.height) < 2 && $0.frame.height < 160 }.count >= 2 }
-        for b in first { log.append("      \(b.label.prefix(30)) \(b.frame)") }
-        note(choicesInClip.count >= 2, "live clip: \(choicesInClip.count) answers on the page")
-        let pressed = choicesInClip.first(where: { $0.label.contains("4") }) ?? choicesInClip.first
-        if let one = pressed {
-            at((one.frame.midX - web.frame.minX) / size.width, (one.frame.midY - web.frame.minY) / size.height).tap()
-            usleep(500_000)
+        if one.exists {
+            one.tap()
+            // an answer that was taken cannot be pressed again
+            let taken = !one.exists || !one.isEnabled
             shoot("l03-answered")
+            note(taken, "live clip: the answer was taken")
         }
         sleep(7)
         at(0.08, 0.3).tap(); sleep(2)
