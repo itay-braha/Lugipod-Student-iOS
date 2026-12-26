@@ -2,7 +2,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 import WebKit
 
-/// Guided mode from Lugichat (website: docs/SOLUTIONS_EVERYWHERE.md §4–§5). Under Lugi's first answer to a question: "יאללה, מתחילים 🦊"
+/// Guided mode from Lugichat (website docs/SOLUTIONS.md). Under Lugi's first answer to a question: "יאללה, מתחילים 🦊"
 /// turns the typed or photographed question into one of ours with a stored solution and opens it in the guided player (every step closed,
 /// the student's tries checked by Lugi, the drawing lighting up). 📄 takes a whole PDF / Word worksheet: a numbered list of its exercises,
 /// one tap starts that one. The day's guided solutions used up → the offer card (lugis only, consumption under the family's limit, like the

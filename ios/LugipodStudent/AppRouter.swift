@@ -49,7 +49,7 @@ final class AppRouter: ObservableObject {
         #endif
     }
 
-    /// Where the app opens (server docs/FEED.md §7): on the feed, except when a lesson can be joined now or starts within half an hour, or
+    /// Where the app opens (website docs/FEED.md): on the feed, except when a lesson can be joined now or starts within half an hour, or
     /// when the server turned the feed-first start off. `nil` home (nothing known yet) = the feed.
     static func startTab(home: StudentHome?, now: Date = Date()) -> Tab {
         guard let home else { return .feed }

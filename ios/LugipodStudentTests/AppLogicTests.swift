@@ -384,3 +384,19 @@ final class AppLogicTests: XCTestCase {
         XCTAssertTrue(chat.hasImage)
     }
 }
+
+/// Links that open on top of a page: our own pages keep the login, anything else is not ours.
+final class OwnPathTests: XCTestCase {
+    func testOwnPages() {
+        let site = API.baseURL.absoluteString
+        XCTAssertEqual(WebLogin.ownPath(URL(string: site + "/solution/abc?step=2")!), "/solution/abc?step=2")
+        XCTAssertEqual(WebLogin.ownPath(URL(string: site)!), "/")
+    }
+
+    func testOtherAddresses() {
+        for other in ["https://example.com/solution/abc", "https://lugipod.com.example.com/", "http://lugipod.com/x", "tel:0500000000"] {
+            XCTAssertNil(WebLogin.ownPath(URL(string: other)!), other)
+        }
+        XCTAssertNil(WebLogin.ownPath(URL(string: API.baseURL.absoluteString + "/api/native/web-login")!))
+    }
+}

@@ -187,11 +187,7 @@ struct WebShell: UIViewRepresentable {
             let now = Date()
             deaths = deaths.filter { now.timeIntervalSince($0) < 60 } + [now]
             guard deaths.count <= 3 else { events.failed(true); return }
-            var next = path
-            if let url = webView.url, url.host == API.baseURL.host, !url.path.hasPrefix("/api/"),
-               let parts = URLComponents(url: url, resolvingAgainstBaseURL: false) {
-                next = parts.percentEncodedPath + (parts.percentEncodedQuery.map { "?\($0)" } ?? "")
-            }
+            let next = webView.url.flatMap(WebLogin.ownPath) ?? path
             Task { @MainActor [weak self, weak webView] in
                 do {
                     let request = try await WebLogin.request(next: next)
@@ -228,12 +224,16 @@ struct WebShell: UIViewRepresentable {
             decisionHandler(ours ? .grant : .prompt)
         }
 
-        // target="_blank" links (a lesson file, the picture of a question) open in a viewer ON TOP of the page, with "Done" to come
-        // back. Loading them into this same view replaced the lesson page (time, files, leave) and there was no way back to it.
+        // target="_blank" links (a lesson file, a question's solution) open in a viewer ON TOP of the page, with a way back. Our own
+        // pages open signed in; anything else opens in Safari's viewer, which does not know the app's login. Loading them into this same view replaced the lesson page (time, files, leave) and there was no way back to it.
         func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration,
                      for navigationAction: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
             guard navigationAction.targetFrame == nil, let url = navigationAction.request.url else { return nil }
-            if ["http", "https"].contains(url.scheme?.lowercased() ?? ""), let top = Self.topController(from: webView) {
+            if let top = Self.topController(from: webView), let path = WebLogin.ownPath(url) {
+                let page = UIHostingController(rootView: WebScreen(path: path).environment(\.layoutDirection, .rightToLeft))
+                page.modalPresentationStyle = .pageSheet
+                top.present(page, animated: true)
+            } else if ["http", "https"].contains(url.scheme?.lowercased() ?? ""), let top = Self.topController(from: webView) {
                 let viewer = SFSafariViewController(url: url)
                 viewer.dismissButtonStyle = .done
                 viewer.preferredControlTintColor = UIColor(red: 0.31, green: 0.27, blue: 0.9, alpha: 1)
@@ -265,6 +265,14 @@ struct WebShell: UIViewRepresentable {
 
 /// Builds the request that signs the web view in with the native session, then lands on `path`.
 enum WebLogin {
+    /// The path and query of a page of our own site; nil for any other site and for the site's API.
+    static func ownPath(_ url: URL) -> String? {
+        guard url.scheme == "https", url.host == API.baseURL.host, !url.path.hasPrefix("/api/"),
+              let parts = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return nil }
+        let path = parts.percentEncodedPath.isEmpty ? "/" : parts.percentEncodedPath
+        return path + (parts.percentEncodedQuery.map { "?\($0)" } ?? "")
+    }
+
     static func request(next path: String) async throws -> URLRequest {
         let tokens = try await AuthStore.shared.sessionTokens()
         var req = URLRequest(url: API.baseURL.appendingPathComponent("api/native/web-login"))

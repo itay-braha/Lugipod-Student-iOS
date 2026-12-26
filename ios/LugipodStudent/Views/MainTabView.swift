@@ -102,7 +102,7 @@ struct AppTabBar: View {
     private struct Item { let tab: AppRouter.Tab; let title: String; let icon: String; let color: Color }
     var feed = true
     private var items: [Item] { [
-        // docs/FEED.md §7 (server repo): the feed first; the daily practice moved to עוד. With the feed off, the bar is as it was.
+        // docs/FEED.md, website repo: the feed first; the daily practice moved to עוד. With the feed off, the bar is as it was.
         feed ? Item(tab: .feed, title: "לוגיפיד", icon: "play.square.stack.fill", color: Theme.brand600)
              : Item(tab: .practice, title: "תרגול", icon: "flame.fill", color: Theme.brand600),
         Item(tab: .home, title: "הקבוצות", icon: "house.fill", color: Theme.brand600),

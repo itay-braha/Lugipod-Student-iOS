@@ -12,7 +12,7 @@ Bundle id `com.itaybraha.lugipod`.
   (`POST /api/native/web-login`). The room's camera and microphone are granted to the page.
 - **Alerts**: the bell plus push notifications (`/api/native/push`, same dispatcher as the teacher app).
 
-Architecture, API and plans live in the Lugipod repo: `docs/STUDENT_APP.md`.
+Architecture, API and plans live in the Lugipod repo: `docs/APPS.md`.
 
 ## How it fits together
 
