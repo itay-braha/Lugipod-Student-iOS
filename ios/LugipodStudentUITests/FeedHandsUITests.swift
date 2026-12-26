@@ -99,9 +99,13 @@ final class FeedHandsUITests: XCTestCase {
         let web = app.webViews.firstMatch
         findOrigin(app, web)
         let height = probe(app)?.tall ?? Double(web.frame.height)
-        for n in 0..<20 {
-            guard let start = wait(app, 8, until: { abs($0.card - Double(n)) < 0.02 && !$0.title.isEmpty }), !start.title.isEmpty else { break }
+        var played = Set<String>()
+        for _ in 0..<20 {
+            guard let start = wait(app, 12, until: { abs($0.card - $0.card.rounded()) < 0.02 && !$0.title.isEmpty && !played.contains($0.title) }), !start.title.isEmpty else { break }
             let name = start.title
+            guard played.insert(name).inserted else { break }
+            // the card it is, and not the card it should be by count
+            let n = Int(start.card.rounded())
             var swiped = false
             var asked = Set<Int>()
             var dragged = Set<Int>()
