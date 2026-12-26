@@ -14,7 +14,7 @@ on:
         description: "macos-26, or macos-26-intel when GitHub has no arm64 machines to give"
         default: "macos-26"
       part:
-        description: "all, shots (the photographs) or tour (the test and the film)"
+        description: "all, shots (the photographs), tour (the test and the film) or hands (fingers inside the clips)"
         default: "all"
 
 env:
@@ -69,13 +69,21 @@ jobs:
           echo "pad=$PAD" >> "$GITHUB_OUTPUT"
           xcrun simctl list devices available | grep -E "$PHONE|$PAD" || true
 
+      # feed-page/ is made in the website repo (scripts/feed-sheet.ts scripts/feed/app-page.mjs --page=...) and sent on a branch of its own.
+      # Only the test build may open a page of the machine it runs on: the app itself keeps Apple's rule of https everywhere.
+      - name: The page of clips
+        if: inputs.part == 'hands'
+        run: |
+          /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity dict" -c "Add :NSAppTransportSecurity:NSAllowsLocalNetworking bool true" ios/LugipodStudent/Info.plist
+          if [ -d feed-page ]; then (cd feed-page && nohup python3 -m http.server 8377 >/dev/null 2>&1 &); sleep 2; curl -sfo /dev/null http://localhost:8377/; fi
+
       - name: Build (Debug, for the simulator)
         run: |
           set -o pipefail
           xcodebuild build             -project ios/LugipodStudent.xcodeproj -scheme LugipodStudent             -destination "id=${{ steps.sim.outputs.phone }}"             -derivedDataPath ios/.derived -clonedSourcePackagesDirPath ios/.spm             -skipMacroValidation -skipPackagePluginValidation CODE_SIGNING_ALLOWED=NO             > build.log 2>&1 || { grep -E "error:" build.log | tail -40; exit 1; }
 
       - name: Photograph (iPhone 6.9 inch and iPad 13 inch)
-        if: inputs.part != 'tour'
+        if: inputs.part != 'tour' && inputs.part != 'hands'
         run: |
           set -o pipefail
           APP=ios/.derived/Build/Products/Debug-iphonesimulator/LugipodStudent.app
@@ -125,7 +133,7 @@ jobs:
 
       - id: photos
         uses: actions/upload-artifact@v4
-        if: always() && inputs.part != 'tour'
+        if: always() && inputs.part != 'tour' && inputs.part != 'hands'
         continue-on-error: true
         with:
           name: store-photos-${{ github.run_number }}
@@ -160,10 +168,12 @@ jobs:
           xcrun simctl io "$UDID" recordVideo --codec h264 --force store/feed/tour.mp4 >/dev/null 2>&1 &
           REC=$!
           trap 'kill -INT $REC 2>/dev/null; wait $REC 2>/dev/null || true' EXIT
-          TEST_RUNNER_STORE_SHOTS_PASSWORD="$STORE_PASSWORD" TEST_RUNNER_STORE_SHOTS_DIR="$PWD/store/feed" \
+          SUITE=FeedUITests; PAGE=""
+          if [ "${{ inputs.part }}" = hands ]; then SUITE=FeedHandsUITests; [ -d feed-page ] && PAGE=http://localhost:8377/; fi
+          TEST_RUNNER_FEED_PAGE="$PAGE" TEST_RUNNER_STORE_SHOTS_PASSWORD="$STORE_PASSWORD" TEST_RUNNER_STORE_SHOTS_DIR="$PWD/store/feed" \
           xcodebuild test \
             -project ios/LugipodStudent.xcodeproj -scheme LugipodStudentUI \
-            -only-testing:LugipodStudentUITests/FeedUITests \
+            -only-testing:LugipodStudentUITests/$SUITE \
             -destination "id=$UDID" \
             -derivedDataPath ios/.derived -clonedSourcePackagesDirPath ios/.spm \
             -skipMacroValidation -skipPackagePluginValidation CODE_SIGNING_ALLOWED=NO \
