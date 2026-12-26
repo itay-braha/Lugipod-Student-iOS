@@ -13652,16 +13652,16 @@
       TALL = 400;
       COLUMNS = 4;
       MOVES = {
-        run: { frames: 18, again: 0, back: false, ms: 42, w: 424, h: 419, feet: 414, mid: 244, nose: 419 },
-        stand: { frames: 15, again: 0, back: true, ms: 75, w: 348, h: 407, feet: 403, mid: 245, nose: 341 },
-        hop: { frames: 27, again: 22, back: true, ms: 42, w: 389, h: 443, feet: 439, mid: 243, nose: 340 },
-        think: { frames: 21, again: 0, back: true, ms: 75, w: 341, h: 417, feet: 414, mid: 242, nose: 331 },
-        shy: { frames: 20, again: 12, back: true, ms: 55, w: 370, h: 420, feet: 417, mid: 214, nose: 312 },
-        wave: { frames: 18, again: 0, back: true, ms: 48, w: 336, h: 413, feet: 413, mid: 140, nose: 287 },
-        point: { frames: 18, again: 9, back: true, ms: 60, w: 377, h: 411, feet: 410, mid: 204, nose: 304 },
-        walk: { frames: 19, again: 0, back: false, ms: 42, w: 397, h: 415, feet: 410, mid: 275, nose: 386 },
-        push: { frames: 17, again: 0, back: true, ms: 60, w: 450, h: 402, feet: 398, mid: 261, nose: 428 },
-        sleep: { frames: 11, again: 0, back: true, ms: 130, w: 391, h: 357, feet: 346, mid: 224, nose: 247 }
+        run: { frames: 18, rest: null, ms: 42, w: 424, h: 419, feet: 414, mid: 244, nose: 419 },
+        stand: { frames: 15, rest: 14, ms: 42, w: 348, h: 407, feet: 403, mid: 245, nose: 341 },
+        hop: { frames: 27, rest: 18, ms: 42, w: 389, h: 443, feet: 439, mid: 243, nose: 340 },
+        think: { frames: 21, rest: 20, ms: 42, w: 341, h: 417, feet: 414, mid: 242, nose: 331 },
+        shy: { frames: 20, rest: 19, ms: 42, w: 370, h: 420, feet: 417, mid: 214, nose: 312 },
+        wave: { frames: 18, rest: 17, ms: 42, w: 336, h: 413, feet: 413, mid: 140, nose: 287 },
+        point: { frames: 18, rest: 17, ms: 42, w: 377, h: 411, feet: 410, mid: 204, nose: 304 },
+        walk: { frames: 19, rest: null, ms: 42, w: 397, h: 415, feet: 410, mid: 275, nose: 386 },
+        push: { frames: 17, rest: 16, ms: 42, w: 450, h: 402, feet: 398, mid: 261, nose: 428 },
+        sleep: { frames: 11, rest: 10, ms: 90, w: 391, h: 357, feet: 346, mid: 224, nose: 247 }
       };
     }
   });
@@ -28611,7 +28611,7 @@
   }
   function Moving({ move: move2, after = 0, className }) {
     const canvas = (0, import_react5.useRef)(null);
-    const { w, h } = MOVES[move2];
+    const { w, h, feet } = MOVES[move2];
     (0, import_react5.useEffect)(() => {
       const el = canvas.current;
       const g = el?.getContext("2d");
@@ -28621,16 +28621,16 @@
       sheet2.src = `/mascot/moves/${move2}.webp`;
       let tick = 0;
       let start = 0;
-      let shown = -1;
       const draw = (now2) => {
         tick = requestAnimationFrame(draw);
         if (!sheet2.complete || !sheet2.naturalWidth) return;
         start ||= now2 + after;
-        const f = calm ? MOVES[move2].again : frameAt(move2, now2 - start);
-        if (f === shown) return;
-        shown = f;
+        const stays = MOVES[move2].rest;
+        const f = calm ? stays ?? 0 : frameAt(move2, now2 - start);
+        const tall = calm || stays === null ? 1 : breath(now2 - start);
         g.clearRect(0, 0, w, h);
-        g.drawImage(sheet2, ...cell(move2, f), 1, 1, w - 2, h - 2);
+        g.drawImage(sheet2, ...cell(move2, f), 1, feet - (feet - 1) * tall, w - 2, (h - 2) * tall);
+        if (calm) cancelAnimationFrame(tick);
       };
       const seen2 = new IntersectionObserver(([e]) => {
         cancelAnimationFrame(tick);
@@ -28641,7 +28641,7 @@
         seen2.disconnect();
         cancelAnimationFrame(tick);
       };
-    }, [move2, after, w, h]);
+    }, [move2, after, w, h, feet]);
     return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("canvas", { ref: canvas, width: w, height: h, className, "aria-hidden": true });
   }
   var import_react5, import_jsx_runtime2, MOVE_OF, lugiSrc;
@@ -28967,11 +28967,7 @@
   function frameAt(move2, ms) {
     const m = MOVES[move2];
     const n = Math.floor(Math.max(0, ms) / m.ms);
-    if (n < m.frames) return n;
-    const part2 = m.frames - m.again;
-    if (!m.back) return m.again + (n - m.frames) % part2;
-    const u = (n - m.frames + 1) % (2 * (part2 - 1));
-    return u < part2 ? m.frames - 1 - u : m.again + (u - part2 + 1);
+    return m.rest === null ? n % m.frames : Math.min(n, m.rest);
   }
   function cell(move2, frame) {
     const { w, h } = MOVES[move2];
@@ -28982,16 +28978,30 @@
     const img = picture(`moves/${move2}`);
     if (!img) return;
     const k = size / TALL;
-    g.drawImage(img, ...cell(move2, frameAt(move2, ms)), x - m.nose * k, y - m.feet * k, m.w * k, m.h * k);
+    const frame = move2 === "stand" || move2 === "think" ? m.rest : frameAt(move2, ms);
+    const tall = m.rest === null ? k : k * breath(ms);
+    g.drawImage(img, ...cell(move2, frame), x - m.nose * k, y - m.feet * tall, m.w * k, m.h * tall);
   }
-  var CAUGHT;
+  var breath, CAUGHT;
   var init_fox = __esm({
     "src/components/feed/scenes/fox.ts"() {
       "use strict";
       init_define_process_env();
       init_foxMoves();
       init_Show();
+      breath = (ms) => 1 + 0.011 * Math.sin(2 * Math.PI * Math.max(0, ms) / 3400);
       CAUGHT = MOVES.run.ms * 4.5;
+    }
+  });
+
+  // src/lib/feed/seenLength.ts
+  function seenLength(text2) {
+    return text2.replace(/\\(arc)?(sin|cos|tan|cot|log|ln|lim)(?![a-zA-Z])/g, "$1$2").replace(/\\(d?t?frac|left|right|sqrt|text|mathrm|mathbf|displaystyle|[,;:!])/g, "").replace(/\\[a-zA-Z]+/g, "x").replace(/[{}^_$\\]/g, "").replace(/\s+/g, " ").trim().length;
+  }
+  var init_seenLength = __esm({
+    "src/lib/feed/seenLength.ts"() {
+      "use strict";
+      init_define_process_env();
     }
   });
 
@@ -29145,17 +29155,6 @@
         homework: "\u05DE\u05D4\u05E9\u05D9\u05E2\u05D5\u05E8\u05D9 \u05D1\u05D9\u05EA"
       };
       whyText = (why) => why ? WHY[why] ?? null : null;
-    }
-  });
-
-  // src/lib/feed/seenLength.ts
-  function seenLength(text2) {
-    return text2.replace(/\\(arc)?(sin|cos|tan|cot|log|ln|lim)(?![a-zA-Z])/g, "$1$2").replace(/\\(d?t?frac|left|right|sqrt|text|mathrm|mathbf|displaystyle|[,;:!])/g, "").replace(/\\[a-zA-Z]+/g, "x").replace(/[{}^_$\\]/g, "").replace(/\s+/g, " ").trim().length;
-  }
-  var init_seenLength = __esm({
-    "src/lib/feed/seenLength.ts"() {
-      "use strict";
-      init_define_process_env();
     }
   });
 
@@ -33407,6 +33406,8 @@
   }
 
   // src/components/feed/ClipStage.tsx
+  init_kit();
+  init_seenLength();
   init_scenes();
   init_sfx();
   var import_jsx_runtime30 = __toESM(require_jsx_runtime());
@@ -33417,6 +33418,7 @@
     { file: "wave", at: "center", sink: "34%" }
   ];
   var seenAfter = (length) => Math.min(0.4 * length, 1200);
+  var areLong = (all) => all.some((o) => seenLength(o) > (all.length > 2 ? 7 : 13));
   var TAP_SLOP = 10;
   var TAP_MS = 600;
   var DOUBLE_MS = 320;
@@ -33669,17 +33671,19 @@
     const hasMath = (0, import_react32.useMemo)(() => script2.beats.some((b) => b.math?.length), [script2]);
     (0, import_react32.useEffect)(() => {
       const poses = [...Object.values(script2.actors ?? {}).map((a) => a.pose), ...script2.beats.flatMap((b) => Object.values(b.poses ?? {}))];
-      const his = script2.beats.flatMap((b) => b.voice ? ["wonder", "shy"] : [b.wait ? "wonder" : "", b.tone === "win" ? "joy" : ""]).filter(Boolean);
+      const his = script2.beats.flatMap((b) => b.voice ? ["wonder", "shy"] : [b.wait && !b.ask ? "wonder" : "", b.tone === "win" ? "joy" : ""]).filter(Boolean);
       for (const src of /* @__PURE__ */ new Set([...poses.flatMap(actorPictures), ...his.map(lugiSrc)])) new Image().src = src;
     }, [script2]);
     const actorOnPage = Boolean(script2.actors && withFigure);
-    const foxBelow = (0, import_react32.useMemo)(() => script2.beats.some((b) => !b.voice && (b.wait || b.tone === "win") && !(script2.actors && !b.noFigure)), [script2]);
-    const lugi = cur.kind === "hook" ? HOOKS[seed % HOOKS.length] : cur.kind === "takeaway" ? { file: "praise", at: "center", sink: "4%" } : !beat || beat.voice || actorOnPage ? null : beat.wait ? { file: "wonder", at: "left", sink: "13%" } : beat.tone === "win" ? { file: "joy", at: "left", jump: true, sink: "8%" } : null;
+    const foxBelow = (0, import_react32.useMemo)(() => script2.beats.some((b) => !b.voice && (b.wait && !b.ask || b.tone === "win") && !(script2.actors && !b.noFigure)), [script2]);
+    const lugi = cur.kind === "hook" ? HOOKS[seed % HOOKS.length] : cur.kind === "takeaway" ? { file: "praise", at: "center", sink: "4%" } : !beat || beat.voice || actorOnPage ? null : beat.wait && !beat.ask ? { file: "wonder", at: "left", sink: "13%" } : beat.tone === "win" ? { file: "joy", at: "left", jump: true, sink: "8%" } : null;
     const big = 56;
     const problem = cur.kind === "takeaway" ? null : problemAt(script2, cur.beat);
     const rise = beat && rises(script2, cur.beat) ? RISE_MS : 0;
     const wait = beat ? waitMs(beat) : 0;
     const scene = script2.scene;
+    const pops = !scene && beat?.ask && "options" in beat.ask ? beat.ask : null;
+    const popsAt = beat ? rise + readMs(beat.say) : 0;
     return /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: `${active ? "fd-live" : ""} ${paused || suspended || holding ? "fd-paused" : ""}`, "data-light": isLight(scene) ? 1 : 0, "data-scene": scene?.kind, "data-skin": scene ? void 0 : `${look === "physics" ? "p" : ""}${skinOf(id)}`, style: { position: "absolute", inset: 0 }, children: [
       /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)(
         "div",
@@ -33721,7 +33725,7 @@
                     !actorOnPage && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Lugi, { pose: beat.tone === "trap" ? "shy" : "wonder" })
                   ] }, cur.beat)
                 ) : /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "fd-say", children: /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("p", { children: /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Caption, { text: beat.say }) }) }, cur.beat),
-                /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "fd-mid", "data-fig": withFigure ? 1 : 0, "data-fox": foxBelow ? 1 : 0, children: [
+                /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "fd-mid", "data-fig": withFigure ? 1 : 0, "data-fox": foxBelow ? 1 : 0, "data-pop": pops ? areLong(pops.options) ? 2 : 1 : 0, children: [
                   script2.svg && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Figure, { script: script2, svg: script2.svg, beat: cur.beat, live: active, away: Boolean(beat.noFigure) }),
                   (hasMath || !script2.svg) && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "fd-board", "data-fig": withFigure ? 1 : 0, children: boardAt(script2, cur.beat).slice(withFigure ? -2 : 0).map((l) => {
                     const now2 = l.beat === cur.beat;
@@ -33733,7 +33737,7 @@
                 /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("span", { className: "fd-takelabel", children: "\u05DC\u05D6\u05DB\u05D5\u05E8" }),
                 /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Caption, { text: script2.takeaway })
               ] }) }, run),
-              beat && wait > 0 && /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "fd-ring", style: { "--d": `${rise + beatMs(beat) - wait}ms`, "--w": `${wait}ms` }, children: [
+              beat && wait > 0 && !pops && /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "fd-ring", style: { "--d": `${rise + beatMs(beat) - wait}ms`, "--w": `${wait}ms` }, children: [
                 /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("svg", { viewBox: "0 0 80 80", children: [
                   /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("circle", { cx: "40", cy: "40", r: "34" }),
                   /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("circle", { cx: "40", cy: "40", r: "34", pathLength: 100 })
@@ -33743,6 +33747,7 @@
               lugi && (cur.kind === "beat" || seed % 3 > 0) && // some notebooks open and close without him, or he is wallpaper. Glad comes after the sentence was read
               /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "fd-lugi", "data-at": lugi.at, "data-jump": lugi.jump ? 1 : 0, "data-small": withFigure ? 1 : 0, style: { "--sink": lugi.sink, "--read": lugi.jump && beat ? `${readMs(beat.say)}ms` : "0ms" }, children: /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Lugi, { pose: lugi.file, after: lugi.jump && beat ? readMs(beat.say) + 250 : 0 }) }, lugi.file)
             ] }),
+            pops && beat && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "fd-col fd-quizcol", children: /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "fd-quiz", "data-long": areLong(pops.options) ? 1 : 0, style: { "--pop": `${popsAt}ms` }, onAnimationStart: (e) => e.animationName === "fd-quiz" && active && !suspended && play("tick"), children: /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Options2, { options: pops.options, answer: pops.answer, why: pops.why, tried: tried?.seg === seg ? tried : null, onTry: answered, wait: { from: rise + beatMs(beat) - wait, ms: wait } }) }, `${run}-${cur.beat}`) }),
             paused && !suspended && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("span", { className: "fd-playicon", "aria-hidden": true, children: /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Play, { className: "h-7 w-7", fill: "currentColor", strokeWidth: 0 }) }),
             hearts.map((h) => /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("span", { className: "fd-heart", style: { left: h.x, top: h.y }, "aria-hidden": true, children: /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Heart, { fill: "currentColor", strokeWidth: 0 }) }, h.k))
           ]
@@ -35647,6 +35652,13 @@ ${url}`);
       for (const p of parts) if (p.what.startsWith("drawing label") && hits(line2, p, 3)) out2.add(`${line2.what} overlaps ${p.what}`);
       for (const other of lines) if (other !== line2 && line2.what < other.what && hits(line2, other, 6)) out2.add(`${line2.what} overlaps ${other.what}`);
     }
+    const pop = union("the question's sheet", all(".fd-quiz"));
+    if (pop) {
+      for (const x of [...words2, ...lines, ...parts.filter((p) => p.what.startsWith("drawing label"))]) if (hits(pop, x, 2)) out2.add(`the question's sheet covers ${x.what}`);
+    }
+    if (pop) {
+      for (const b of all(".fd-quiz button")) if (b.scrollWidth > b.clientWidth + 1) out2.add(`an answer does not fit its button: "${short(b.textContent ?? "")}"`);
+    }
     const lugi = document.querySelector(".fd-lugi img, .fd-speech img");
     if (lugi) {
       for (const x of [...words2, ...lines]) if (painted(lugi, x) > 120) out2.add(`Lugi covers ${x.what}`);
@@ -35704,7 +35716,7 @@ ${url}`);
         hold = handle.getBoundingClientRect().width > canvas.width * 0.9 ? to[0] : [x, y];
       }
       const kept2 = sent.flatMap((s) => s.body?.moves ?? []);
-      said.textContent = `PROBE ${JSON.stringify({ card, title: clip?.title ?? "", beat, options, right: now2?.ask && "answer" in now2.ask ? now2.ask.answer : null, hold, to, ended: Boolean(slide?.querySelector(".fd-next")), hands: kept2.filter((m) => m.action === "hands").length, answers: kept2.filter((m) => m.action === "answer").length })}`;
+      said.textContent = `PROBE ${JSON.stringify({ card, title: clip?.title ?? "", beat, drags: Boolean(clip?.script.beats.some((b) => b.ask && "hands" in b.ask)), options, right: now2?.ask && "answer" in now2.ask ? now2.ask.answer : null, hold, to, ended: Boolean(slide?.querySelector(".fd-next")), hands: kept2.filter((m) => m.action === "hands").length, answers: kept2.filter((m) => m.action === "answer").length })}`;
     }, 120);
   }
   Object.assign(window, { sheet: { probe, ready, mount, seek, check, moves, feed, sent } });

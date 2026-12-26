@@ -41,6 +41,7 @@ final class FeedHandsUITests: XCTestCase {
         let card: Double
         let title: String
         let beat: Int
+        let drags: Bool
         let options: [[Double]]
         let right: Int?
         let hold: [Double]?
@@ -142,7 +143,7 @@ final class FeedHandsUITests: XCTestCase {
                 usleep(350_000)
             }
             note(!asked.isEmpty, "\(name): asked \(asked.count) times")
-            note(!dragged.isEmpty, "\(name): dragged \(dragged.count) times")
+            if start.drags { note(!dragged.isEmpty, "\(name): dragged \(dragged.count) times") }
             flick(web, from: [Double(web.frame.width) / 2, height * 0.3], by: -230)
         }
         note(log.count > 12, "\(log.count) checks were made")
