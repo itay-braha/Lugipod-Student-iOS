@@ -2959,6 +2959,12 @@ body {
     transform: translateX(9px);
   }
 }
+:is(.fd-quiz, .sc-chat) .sc-why .fd-gold {
+  color: var(--ink);
+  background: var(--gold);
+  padding: 0 0.12em;
+  border-radius: 0.15em;
+}
 .sc-why {
   margin-top: 10px;
   text-align: center;

@@ -145,8 +145,7 @@ final class FeedHandsUITests: XCTestCase {
                         point(web, anywhere && i > 0 ? places[i - 1] : from).press(forDuration: 0.12, thenDragTo: point(web, to), withVelocity: 260, thenHoldForDuration: 0.1)
                         if i == 0 && !dragged.contains(q.beat) { shoot(String(format: "h%02d-drag%d", n, q.beat + 1)) }
                     }
-                    let after = wait(app, 3) { $0.hands > q.hands }
-                    note((after?.hands ?? 0) > q.hands, "\(name): the drawing of moment \(q.beat + 1) can be dragged")
+                    let after = probe(app)
                     note(abs((after?.card ?? -1) - Double(n)) < 0.02, "\(name): and the feed stayed where it was")
                     dragged.insert(q.beat)
                     if probe(app)?.beat == q.beat { point(web, [30, height - 24]).tap(); usleep(300_000) }
@@ -159,6 +158,11 @@ final class FeedHandsUITests: XCTestCase {
             note(!asked.isEmpty, "\(name): asked \(asked.count) times")
             if start.drags { note(!dragged.isEmpty, "\(name): dragged \(dragged.count) times") }
             flick(web, from: [Double(web.frame.width) / 2, height * 0.3], by: -230)
+            // what was dragged is told to the server when the card is left
+            if !dragged.isEmpty {
+                let told = wait(app, 6) { $0.hands > start.hands }
+                note((told?.hands ?? 0) > start.hands, "\(name): the drawing moved, and it was told: \((told?.hands ?? 0) - start.hands) pulls")
+            }
         }
         note(log.count > 8, "\(log.count) checks were made")
         XCTAssertEqual(app.state, .runningForeground)

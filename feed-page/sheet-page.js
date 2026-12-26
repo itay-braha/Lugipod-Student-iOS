@@ -28725,6 +28725,19 @@
   });
 
   // src/components/feed/scenes/useHold.ts
+  function decide(w, x, y, t, across, touch) {
+    const [dx, dy] = [x - w.x, y - w.y];
+    if (Math.hypot(dx, dy) < MOVED) {
+      w.at = w.seen = t;
+      return "wait";
+    }
+    if (w.at === w.seen && t - w.seen > 2 * FRAME_MS) w.at = t - FRAME_MS;
+    w.seen = t;
+    if (across) return Math.abs(dx) < MOVED ? "wait" : "drag";
+    if (w.at - w.came > RESTED_MS) return "drag";
+    if (t - w.at < DECIDE_MS) return "wait";
+    return touch && isSwipe(dx, dy, t - w.at) ? "swipe" : "drag";
+  }
   function useHold({ across, pull, onStart, onEnd }) {
     const [held2, setHeld] = (0, import_react7.useState)(false);
     const down = (0, import_react7.useRef)(null);
@@ -28753,15 +28766,15 @@
         e.stopPropagation();
         if (!e.isPrimary) return;
         e.currentTarget.setPointerCapture(e.pointerId);
-        down.current = { x: e.clientX, y: e.clientY, at: e.timeStamp, state: "watch" };
+        down.current = { ...watched(e.clientX, e.clientY, e.timeStamp), state: "watch" };
       },
       onPointerMove: (e) => {
         const d = down.current;
         if (!d || d.state === "off") return;
         if (d.state === "watch") {
-          const [dx, dy, ms] = [e.clientX - d.x, e.clientY - d.y, e.timeStamp - d.at];
-          if (across ? Math.abs(dx) < MOVED : ms < DECIDE_MS || Math.hypot(dx, dy) < MOVED) return;
-          if (!across && e.pointerType === "touch" && isSwipe(dx, dy, ms)) return swipe(e, d);
+          const does = decide(d, e.clientX, e.clientY, e.timeStamp, Boolean(across), e.pointerType === "touch");
+          if (does === "wait") return;
+          if (does === "swipe") return swipe(e, d);
           start();
         }
         apply(e);
@@ -28785,7 +28798,7 @@
       feed2?.scrollBy({ top: Math.sign(d.y - e.clientY) * feed2.clientHeight, behavior: calm ? "instant" : "smooth" });
     }
   }
-  var import_react7, DECIDE_MS, MOVED, SWIPE, isSwipe;
+  var import_react7, DECIDE_MS, MOVED, RESTED_MS, FRAME_MS, SWIPE, isSwipe, watched;
   var init_useHold = __esm({
     "src/components/feed/scenes/useHold.ts"() {
       "use strict";
@@ -28793,8 +28806,11 @@
       import_react7 = __toESM(require_react());
       DECIDE_MS = 90;
       MOVED = 7;
+      RESTED_MS = 400;
+      FRAME_MS = 16;
       SWIPE = 0.55;
       isSwipe = (dx, dy, ms) => Math.abs(dy) > 1.5 * Math.abs(dx) && Math.abs(dy) / Math.max(1, ms) > SWIPE;
+      watched = (x, y, t) => ({ x, y, came: t, at: t, seen: t });
     }
   });
 
@@ -33496,7 +33512,8 @@
         g.globalAlpha = 1;
       }
       if (measured2 && middle === 1 && !both) spot(g, C3.x, C3.y, GOLD, now2?.spin ? 0.3 : 0.18);
-      if (beside2 === 1 || now2?.draw) graph(g, a, r2, beside2, C3, Boolean(now2?.below), p.kind === "takeaway");
+      const page = now2?.draw ? clamp((t - 0.14) / 0.04) : beside2;
+      if (page) graph(g, a, r2, page, C3, Boolean(now2?.below), p.kind === "takeaway");
       return now2?.draw ? Math.floor(a / 90) : now2?.to !== void 0 || now2?.both ? Math.floor(t) : 0;
     };
     const grab = now2?.spin ? {
@@ -33700,9 +33717,9 @@
       }
     }
     const seen2 = (0, import_react33.useRef)({ counted: /* @__PURE__ */ new Set(), ms: [] });
-    const watched = (0, import_react33.useRef)(onWatched);
+    const watched2 = (0, import_react33.useRef)(onWatched);
     (0, import_react33.useEffect)(() => {
-      watched.current = onWatched;
+      watched2.current = onWatched;
     });
     (0, import_react33.useLayoutEffect)(() => {
       if (!active) return;
@@ -33720,7 +33737,7 @@
         () => {
           counted.add(seg);
           const sum2 = [...counted].reduce((n, i2) => n + segs[i2].to - segs[i2].from, 0);
-          watched.current?.(Math.round(sum2 / total * 100));
+          watched2.current?.(Math.round(sum2 / total * 100));
         },
         Math.max(0, seenAfter(length) - (ms[seg] ?? 0))
       );
