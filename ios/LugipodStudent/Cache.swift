@@ -12,7 +12,13 @@ enum LocalCache {
         folder.appendingPathComponent("lugipod-\(name.replacingOccurrences(of: "/", with: "_")).json")
     }
 
-    static func read(_ name: String) -> Data? { try? Data(contentsOf: url(name)) }
+    static func read(_ name: String) -> Data? {
+        #if DEBUG
+        // photographs of what a first visit shows: the data arrives while the screen is open
+        if ProcessInfo.processInfo.environment["LUGIPOD_NO_CACHE"] != nil { return nil }
+        #endif
+        return try? Data(contentsOf: url(name))
+    }
 
     /// How old the kept copy is; nil when there is none.
     static func age(_ name: String) -> TimeInterval? {

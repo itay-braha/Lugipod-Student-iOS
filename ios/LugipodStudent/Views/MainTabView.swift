@@ -83,6 +83,7 @@ final class HomeModel: ObservableObject {
             LocalCache.write("home", raw)
             error = nil
             encore = await offer
+            DebugLog.write("home.load ok: \(data?.groups.count ?? -1) groups")
         } catch APIError.notAStudent {
             await AuthStore.shared.signOut(notice: APIError.notAStudentNotice, reason: "not_a_student")
         } catch APIError.notSignedIn {

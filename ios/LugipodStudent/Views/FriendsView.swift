@@ -19,10 +19,12 @@ final class FriendsModel: ObservableObject {
             let raw = try await API.request("GET", "/api/native/student/friends")
             data = try API.decoder.decode(FriendsResponse.self, from: raw)
             LocalCache.write("friends", raw)
+            DebugLog.write("friends.load ok: \(data?.friends.count ?? -1) friends")
             error = nil
         } catch APIError.notSignedIn {
             await AuthStore.shared.sessionLost("FriendsView")
         } catch {
+            DebugLog.write("friends.load failed: \(error)")
             if data == nil { self.error = "לא הצלחנו לטעון את החברים. בדקו חיבור ונסו שוב." }
         }
     }
