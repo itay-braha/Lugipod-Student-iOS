@@ -190,8 +190,16 @@ final class FeedHandsUITests: XCTestCase {
         var first = answers()
         for _ in 0..<4 where first.count < 2 { at(0.08, 0.3).tap(); usleep(900_000); first = answers() }
         shoot("l02-asks")
-        note(first.count >= 2, "live clip: \(first.count) answers on the page")
-        if let one = first.last { one.tap(); usleep(500_000); shoot("l03-answered") }
+        // answers stand together and look alike; a lone wide button is something else
+        let choicesInClip = first.filter { one in first.filter { abs($0.frame.height - one.frame.height) < 2 && $0.frame.height < 160 }.count >= 2 }
+        for b in first { log.append("      \(b.label.prefix(30)) \(b.frame)") }
+        note(choicesInClip.count >= 2, "live clip: \(choicesInClip.count) answers on the page")
+        let pressed = choicesInClip.first(where: { $0.label.contains("4") }) ?? choicesInClip.first
+        if let one = pressed {
+            at((one.frame.midX - web.frame.minX) / size.width, (one.frame.midY - web.frame.minY) / size.height).tap()
+            usleep(500_000)
+            shoot("l03-answered")
+        }
         sleep(7)
         at(0.08, 0.3).tap(); sleep(2)
         shoot("l04-drag-before")

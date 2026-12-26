@@ -17,7 +17,7 @@ on:
         description: "all, shots (the photographs), tour (the test and the film) or hands (fingers inside the clips)"
         default: "all"
       cards:
-        description: "with hands: which clips of the page, as from=0&n=6. Several runs share the work"
+        description: "with hands: which clips of the page, as from=0&n=6 (several runs share the work), or live for the live feed alone"
         default: ""
 
 env:
@@ -177,7 +177,7 @@ jobs:
           SUITE=FeedUITests; PAGE=""
           if [ "${{ inputs.part }}" = hands ]; then SUITE=FeedHandsUITests; [ -d feed-page ] && PAGE="http://localhost:8377/?${{ inputs.cards }}"; fi
           # the live feed is tried by the first run only
-          case "${{ inputs.cards }}" in ""|from=0*) ;; *) SUITE=$SUITE/testEveryDrawingUnderAFinger;; esac
+          case "${{ inputs.cards }}" in ""|from=0*) ;; live) SUITE=$SUITE/testTheLiveFeedAnswersAndDrags;; *) SUITE=$SUITE/testEveryDrawingUnderAFinger;; esac
           TEST_RUNNER_FEED_PAGE="$PAGE" TEST_RUNNER_STORE_SHOTS_PASSWORD="$STORE_PASSWORD" TEST_RUNNER_STORE_SHOTS_DIR="$PWD/store/feed" \
           xcodebuild test \
             -project ios/LugipodStudent.xcodeproj -scheme LugipodStudentUI \
