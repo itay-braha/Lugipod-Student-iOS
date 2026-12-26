@@ -13382,7 +13382,7 @@
     "src/shared/feed/scenes.ts"() {
       "use strict";
       init_define_process_env();
-      SCENES = ["graph", "cut", "chat", "paper", "race", "flash", "climb", "pizza", "pencil", "crowd", "gates", "film", "tennis", "rails", "arc", "hoop", "lineup", "touch", "garden", "layers", "halfturn", "bisect"];
+      SCENES = ["graph", "cut", "chat", "paper", "race", "flash", "climb", "pizza", "pencil", "crowd", "gates", "film", "tennis", "rails", "arc", "hoop", "lineup", "touch", "garden", "layers", "halfturn", "bisect", "wheel"];
       onFilm = (s) => s?.kind === "film" || s?.kind === "tennis" || s?.kind === "rails";
       isLight = (s) => s?.kind === "cut" || s?.kind === "chat" || s?.kind === "paper" || onFilm(s);
       PIZZA_MS = 2400;
@@ -13399,7 +13399,8 @@
         garden: { sides: 900, graph: 1600, peak: 900, longer: 1400 },
         layers: { k: 700, count: 2100, whole: 900, on: 3200, row: 1100 },
         halfturn: { mid: 1100, angles: 1500, sides: 1700, both: 1500, other: 900 },
-        bisect: { cut: 1200, heights: 1400, areas: 500, shared: 1200, asks: 900 }
+        bisect: { cut: 1200, heights: 1400, areas: 500, shared: 1200, asks: 900 },
+        wheel: { axis: 900, to: 1700, draw: 6400, below: 3400, again: 5200, both: 1200, turns: 2600, second: 1500 }
       };
       SHOT_MS = 1500;
       LAYER_MS = 1100;
@@ -28347,15 +28348,15 @@
         Object.assign(g.style, { width: `${w}px`, height: `${h}px`, left: `${x}px`, top: `${y}px` });
         root2.appendChild(g);
         const start = `translate(${from.left + from.width / 2 - o.left - x - w / 2}px, ${from.top + from.height / 2 - o.top - y - h / 2}px)`;
-        const turn2 = i2 ? " rotate(90deg)" : "";
+        const turn3 = i2 ? " rotate(90deg)" : "";
         live.push(
           g.animate(
             [
               { transform: start, offset: 0 },
               { transform: `${start} scale(1.5)`, offset: 0.18, easing: "cubic-bezier(0.55, 0, 0.15, 1)" },
               { transform: `translateY(${i2 ? size * 0.3 : -size * 0.3}px) scale(1.3)`, offset: 0.68 },
-              { transform: `translateY(0)${turn2} scale(1.25)`, offset: 0.9 },
-              { transform: `translateY(0)${turn2}`, offset: 1 }
+              { transform: `translateY(0)${turn3} scale(1.25)`, offset: 0.9 },
+              { transform: `translateY(0)${turn3}`, offset: 1 }
             ],
             { duration: FLY_MS + 500, fill: "both" }
           )
@@ -29103,8 +29104,8 @@
     if (!timer) timer = setTimeout(flush, 30);
   }
   function QuestionFigure({ id, className = "" }) {
-    const [svg, setSvg] = (0, import_react40.useState)(() => id ? cache.get(id) ?? null : null);
-    (0, import_react40.useEffect)(() => {
+    const [svg, setSvg] = (0, import_react41.useState)(() => id ? cache.get(id) ?? null : null);
+    (0, import_react41.useEffect)(() => {
       if (!id) return;
       let live = true;
       if (cache.has(id)) {
@@ -29116,7 +29117,7 @@
       };
     }, [id]);
     if (!svg) return null;
-    return /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(
       "div",
       {
         className: `sol-fig my-3 rounded-xl border border-slate-100 bg-white p-2 [&_svg]:mx-auto [&_svg]:max-h-64 [&_svg]:w-full ${className}`,
@@ -29127,14 +29128,14 @@
       }
     );
   }
-  var import_react40, import_jsx_runtime39, cache, waiting, timer, failures;
+  var import_react41, import_jsx_runtime40, cache, waiting, timer, failures;
   var init_QuestionFigure = __esm({
     "src/components/learn/QuestionFigure.tsx"() {
       "use strict";
       "use client";
       init_define_process_env();
-      import_react40 = __toESM(require_react());
-      import_jsx_runtime39 = __toESM(require_jsx_runtime());
+      import_react41 = __toESM(require_react());
+      import_jsx_runtime40 = __toESM(require_jsx_runtime());
       cache = /* @__PURE__ */ new Map();
       waiting = /* @__PURE__ */ new Map();
       timer = null;
@@ -29177,12 +29178,12 @@
   function Cards(props) {
     const { questionId, choices, verdict, busy, held: held2, onAnswer } = props;
     const short2 = choices.length === 4 && choices.every((c) => seenLength(c) <= 9);
-    return /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("div", { className: "fd-choices", "data-q": questionId, "data-short": short2 ? 1 : 0, children: choices.map((c, i2) => /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)("button", { type: "button", className: "fd-choice", "data-st": choiceState(i2, props), disabled: held2 || busy != null || Boolean(verdict), onClick: () => onAnswer(i2), children: [
-      /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("i", { "aria-hidden": true, children: verdict && i2 === verdict.answerIndex ? "\u2713" : verdict && i2 === verdict.choice ? "\u2715" : LETTERS[i2] }),
-      /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("span", { className: "min-w-0 flex-1", children: /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(FeedText, { children: c }) })
+    return /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("div", { className: "fd-choices", "data-q": questionId, "data-short": short2 ? 1 : 0, children: choices.map((c, i2) => /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("button", { type: "button", className: "fd-choice", "data-st": choiceState(i2, props), disabled: held2 || busy != null || Boolean(verdict), onClick: () => onAnswer(i2), children: [
+      /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("i", { "aria-hidden": true, children: verdict && i2 === verdict.answerIndex ? "\u2713" : verdict && i2 === verdict.choice ? "\u2715" : LETTERS[i2] }),
+      /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("span", { className: "min-w-0 flex-1", children: /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(FeedText, { children: c }) })
     ] }, i2)) });
   }
-  var import_jsx_runtime40, LETTERS;
+  var import_jsx_runtime41, LETTERS;
   var init_Cards = __esm({
     "src/components/feed/questions/Cards.tsx"() {
       "use strict";
@@ -29190,14 +29191,14 @@
       init_seenLength();
       init_FeedTex();
       init_shared();
-      import_jsx_runtime40 = __toESM(require_jsx_runtime());
+      import_jsx_runtime41 = __toESM(require_jsx_runtime());
       LETTERS = ["\u05D0", "\u05D1", "\u05D2", "\u05D3", "\u05D4", "\u05D5"];
     }
   });
 
   // src/components/feed/questions/useShrink.ts
   function useShrink(box3, text2) {
-    (0, import_react41.useLayoutEffect)(() => {
+    (0, import_react42.useLayoutEffect)(() => {
       const el = box3.current;
       if (!el) return;
       const places = [...el.querySelectorAll("[data-fit]")];
@@ -29219,23 +29220,23 @@
       };
     }, [box3, text2]);
   }
-  var import_react41;
+  var import_react42;
   var init_useShrink = __esm({
     "src/components/feed/questions/useShrink.ts"() {
       "use strict";
       init_define_process_env();
-      import_react41 = __toESM(require_react());
+      import_react42 = __toESM(require_react());
     }
   });
 
   // src/components/feed/questions/Claim.tsx
   function Claim(props) {
     const { questionId, choices, verdict, busy, held: held2, onAnswer } = props;
-    const box3 = (0, import_react42.useRef)(null);
+    const box3 = (0, import_react43.useRef)(null);
     useShrink(box3, choices.join());
     const locked = held2 || busy != null || Boolean(verdict);
-    const [dx, setDx] = (0, import_react42.useState)(0);
-    const from = (0, import_react42.useRef)(null);
+    const [dx, setDx] = (0, import_react43.useState)(0);
+    const from = (0, import_react43.useRef)(null);
     const down = (e) => {
       if (locked || !e.isPrimary) return;
       from.current = { x: e.clientX, id: e.pointerId };
@@ -29257,35 +29258,35 @@
     };
     const side = verdict ? verdict.answerIndex : busy != null && busy >= 0 ? busy : dx > 0 ? 0 : dx < 0 ? 1 : null;
     const ink = verdict || busy != null ? 1 : Math.min(1, Math.abs(dx) / PULL);
-    return /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("div", { ref: box3, className: "fd-claim", "data-q": questionId, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("div", { className: "fd-table", children: /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("div", { className: "fd-slip", "data-drag": dx ? 1 : 0, "data-off": locked ? 1 : 0, style: { "--dx": dx }, onPointerDown: down, onPointerMove: move2, onPointerUp: up, onPointerCancel: cancel, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("p", { children: "\u05D4\u05EA\u05E9\u05D5\u05D1\u05D4 \u05D4\u05D9\u05D0:" }),
-        /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("div", { className: "fd-said", "data-fit": true, children: /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(FeedText, { children: choices[0] ?? "" }) }),
-        side != null && /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("em", { className: "fd-stamp", "data-side": side, style: { opacity: ink }, "aria-hidden": true, children: SIDES[side] })
+    return /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { ref: box3, className: "fd-claim", "data-q": questionId, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("div", { className: "fd-table", children: /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "fd-slip", "data-drag": dx ? 1 : 0, "data-off": locked ? 1 : 0, style: { "--dx": dx }, onPointerDown: down, onPointerMove: move2, onPointerUp: up, onPointerCancel: cancel, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("p", { children: "\u05D4\u05EA\u05E9\u05D5\u05D1\u05D4 \u05D4\u05D9\u05D0:" }),
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("div", { className: "fd-said", "data-fit": true, children: /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(FeedText, { children: choices[0] ?? "" }) }),
+        side != null && /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("em", { className: "fd-stamp", "data-side": side, style: { opacity: ink }, "aria-hidden": true, children: SIDES[side] })
       ] }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("div", { className: "fd-rounds", children: SIDES.map((word, i2) => {
+      /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("div", { className: "fd-rounds", children: SIDES.map((word, i2) => {
         const st = choiceState(i2, props);
-        return /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("button", { type: "button", className: "fd-yesno", "data-st": st, "data-side": i2, disabled: locked, onClick: () => onAnswer(i2), children: [
-          /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("i", { "aria-hidden": true, children: i2 === 0 ? "\u2713" : "\u2715" }),
-          /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("span", { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("span", { className: "sr-only", children: stateWord(st) }),
+        return /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("button", { type: "button", className: "fd-yesno", "data-st": st, "data-side": i2, disabled: locked, onClick: () => onAnswer(i2), children: [
+          /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("i", { "aria-hidden": true, children: i2 === 0 ? "\u2713" : "\u2715" }),
+          /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("span", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("span", { className: "sr-only", children: stateWord(st) }),
             word
           ] })
         ] }, word);
       }) }),
-      !verdict && /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("p", { className: "fd-drag", "aria-hidden": true, children: "\u05D0\u05E4\u05E9\u05E8 \u05D2\u05DD \u05DC\u05D2\u05E8\u05D5\u05E8 \u05D0\u05EA \u05D4\u05DB\u05E8\u05D8\u05D9\u05E1 \u05DC\u05E6\u05D3" })
+      !verdict && /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("p", { className: "fd-drag", "aria-hidden": true, children: "\u05D0\u05E4\u05E9\u05E8 \u05D2\u05DD \u05DC\u05D2\u05E8\u05D5\u05E8 \u05D0\u05EA \u05D4\u05DB\u05E8\u05D8\u05D9\u05E1 \u05DC\u05E6\u05D3" })
     ] });
   }
-  var import_react42, import_jsx_runtime41, PULL, REACH, SIDES;
+  var import_react43, import_jsx_runtime42, PULL, REACH, SIDES;
   var init_Claim = __esm({
     "src/components/feed/questions/Claim.tsx"() {
       "use strict";
       init_define_process_env();
-      import_react42 = __toESM(require_react());
+      import_react43 = __toESM(require_react());
       init_FeedTex();
       init_shared();
       init_useShrink();
-      import_jsx_runtime41 = __toESM(require_jsx_runtime());
+      import_jsx_runtime42 = __toESM(require_jsx_runtime());
       PULL = 90;
       REACH = 120;
       SIDES = ["\u05E0\u05DB\u05D5\u05DF", "\u05DC\u05D0 \u05E0\u05DB\u05D5\u05DF"];
@@ -29297,31 +29298,31 @@
     const { questionId, choices, verdict, busy, held: held2, onAnswer } = props;
     const big = verdict ? verdict.answerIndex : busy != null && busy >= 0 ? busy : null;
     const longest = Math.max(...choices.map(seenLength));
-    const box3 = (0, import_react43.useRef)(null);
+    const box3 = (0, import_react44.useRef)(null);
     useShrink(box3, choices.join());
-    return /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { ref: box3, className: "fd-duel", "data-q": questionId, "data-done": verdict ? 1 : 0, "data-len": longest <= 8 ? "s" : longest <= 18 ? "m" : "l", children: [
+    return /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { ref: box3, className: "fd-duel", "data-q": questionId, "data-done": verdict ? 1 : 0, "data-len": longest <= 8 ? "s" : longest <= 18 ? "m" : "l", children: [
       choices.map((c, i2) => {
         const st = choiceState(i2, props);
-        return /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("button", { type: "button", className: "fd-half", "data-st": st, "data-size": big == null ? void 0 : i2 === big ? "big" : "small", disabled: held2 || busy != null || Boolean(verdict), onClick: () => onAnswer(i2), children: [
-          verdict && (st === "right" || st === "wrong") && /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("i", { className: "fd-mk", "aria-hidden": true, children: st === "right" ? "\u2713" : "\u2715" }),
-          /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("span", { className: "sr-only", children: stateWord(st) }),
-          /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("span", { className: "fd-halftext", "data-fit": true, children: /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(FeedText, { children: c }) })
+        return /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("button", { type: "button", className: "fd-half", "data-st": st, "data-size": big == null ? void 0 : i2 === big ? "big" : "small", disabled: held2 || busy != null || Boolean(verdict), onClick: () => onAnswer(i2), children: [
+          verdict && (st === "right" || st === "wrong") && /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("i", { className: "fd-mk", "aria-hidden": true, children: st === "right" ? "\u2713" : "\u2715" }),
+          /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: "sr-only", children: stateWord(st) }),
+          /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: "fd-halftext", "data-fit": true, children: /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(FeedText, { children: c }) })
         ] }, i2);
       }),
-      /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("b", { className: "fd-or", "aria-hidden": true, children: "\u05D0\u05D5" })
+      /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("b", { className: "fd-or", "aria-hidden": true, children: "\u05D0\u05D5" })
     ] });
   }
-  var import_react43, import_jsx_runtime42;
+  var import_react44, import_jsx_runtime43;
   var init_Duel = __esm({
     "src/components/feed/questions/Duel.tsx"() {
       "use strict";
       init_define_process_env();
-      import_react43 = __toESM(require_react());
+      import_react44 = __toESM(require_react());
       init_seenLength();
       init_FeedTex();
       init_shared();
       init_useShrink();
-      import_jsx_runtime42 = __toESM(require_jsx_runtime());
+      import_jsx_runtime43 = __toESM(require_jsx_runtime());
     }
   });
 
@@ -29339,35 +29340,35 @@
     onLugi,
     contest
   }) {
-    const notice = (0, import_react44.useRef)(null);
-    (0, import_react44.useEffect)(() => {
+    const notice = (0, import_react45.useRef)(null);
+    (0, import_react45.useEffect)(() => {
       if (failed) notice.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
     }, [failed]);
-    return /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)(import_jsx_runtime43.Fragment, { children: [
-      held2 && /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("div", { className: "fd-hold", "aria-label": "\u05E8\u05D2\u05E2 \u05DC\u05E7\u05E8\u05D5\u05D0", children: active && /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("i", { style: { animationDuration: `${holdMs}ms` } }) }),
-      failed && /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { role: "alert", ref: notice, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("p", { className: "fd-deal", children: busy === -1 ? "\u05D6\u05D4 \u05DC\u05D0 \u05E0\u05E9\u05DC\u05D7." : "\u05D4\u05EA\u05E9\u05D5\u05D1\u05D4 \u05DC\u05D0 \u05E0\u05E9\u05DC\u05D7\u05D4. \u05D4\u05D1\u05D7\u05D9\u05E8\u05D4 \u05E9\u05DE\u05D5\u05E8\u05D4." }),
-        /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("button", { type: "button", className: "fd-on !bg-[#17134d] !text-[#ffc53d]", onClick: onRetry, children: "\u05DC\u05E9\u05DC\u05D5\u05D7 \u05E9\u05D5\u05D1" })
+    return /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)(import_jsx_runtime44.Fragment, { children: [
+      held2 && /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("div", { className: "fd-hold", "aria-label": "\u05E8\u05D2\u05E2 \u05DC\u05E7\u05E8\u05D5\u05D0", children: active && /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("i", { style: { animationDuration: `${holdMs}ms` } }) }),
+      failed && /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("div", { role: "alert", ref: notice, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("p", { className: "fd-deal", children: busy === -1 ? "\u05D6\u05D4 \u05DC\u05D0 \u05E0\u05E9\u05DC\u05D7." : "\u05D4\u05EA\u05E9\u05D5\u05D1\u05D4 \u05DC\u05D0 \u05E0\u05E9\u05DC\u05D7\u05D4. \u05D4\u05D1\u05D7\u05D9\u05E8\u05D4 \u05E9\u05DE\u05D5\u05E8\u05D4." }),
+        /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("button", { type: "button", className: "fd-on !bg-[#17134d] !text-[#ffc53d]", onClick: onRetry, children: "\u05DC\u05E9\u05DC\u05D5\u05D7 \u05E9\u05D5\u05D1" })
       ] }),
-      !failed && /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)(import_jsx_runtime43.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: "fd-help", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("button", { type: "button", className: "fd-ghost", disabled: busy != null, onClick: onDontKnow, children: busy === -1 ? "\u05E8\u05D2\u05E2\u2026" : "\u05E2\u05D5\u05D3 \u05DC\u05D0 \u05D9\u05D5\u05D3\u05E2/\u05EA" }),
-          !contest && /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("button", { type: "button", className: "fd-ghost", disabled: busy != null, onClick: onLugi, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("img", { src: "/mascot/poses/praise.webp", alt: "" }),
+      !failed && /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)(import_jsx_runtime44.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("div", { className: "fd-help", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("button", { type: "button", className: "fd-ghost", disabled: busy != null, onClick: onDontKnow, children: busy === -1 ? "\u05E8\u05D2\u05E2\u2026" : "\u05E2\u05D5\u05D3 \u05DC\u05D0 \u05D9\u05D5\u05D3\u05E2/\u05EA" }),
+          !contest && /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("button", { type: "button", className: "fd-ghost", disabled: busy != null, onClick: onLugi, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("img", { src: "/mascot/poses/praise.webp", alt: "" }),
             helped ? "\u05D7\u05D6\u05E8\u05D4 \u05DC\u05DC\u05D5\u05D2\u05D9" : "\u05DC\u05E4\u05EA\u05D5\u05E8 \u05E2\u05DD \u05DC\u05D5\u05D2\u05D9"
           ] })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("p", { className: "fd-deal", children: contest ? `\u05EA\u05E9\u05D5\u05D1\u05D4 \u05E0\u05DB\u05D5\u05E0\u05D4 \u05E9\u05D5\u05D5\u05D4 ${alone} \u05E0\u05E7\u05D5\u05D3\u05D5\u05EA` : helped ? "\u05E4\u05EA\u05E8\u05EA \u05E2\u05DD \u05DC\u05D5\u05D2\u05D9: \u05EA\u05E9\u05D5\u05D1\u05D4 \u05E0\u05DB\u05D5\u05E0\u05D4 \u05E9\u05D5\u05D5\u05D4 \u05E0\u05E7\u05D5\u05D3\u05D4 \u05D0\u05D7\u05EA" : `\u05DC\u05D1\u05D3 ${alone} \u05E0\u05E7\u05D5\u05D3\u05D5\u05EA, \u05E2\u05DD \u05DC\u05D5\u05D2\u05D9 \u05E0\u05E7\u05D5\u05D3\u05D4 \u05D0\u05D7\u05EA` })
+        /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("p", { className: "fd-deal", children: contest ? `\u05EA\u05E9\u05D5\u05D1\u05D4 \u05E0\u05DB\u05D5\u05E0\u05D4 \u05E9\u05D5\u05D5\u05D4 ${alone} \u05E0\u05E7\u05D5\u05D3\u05D5\u05EA` : helped ? "\u05E4\u05EA\u05E8\u05EA \u05E2\u05DD \u05DC\u05D5\u05D2\u05D9: \u05EA\u05E9\u05D5\u05D1\u05D4 \u05E0\u05DB\u05D5\u05E0\u05D4 \u05E9\u05D5\u05D5\u05D4 \u05E0\u05E7\u05D5\u05D3\u05D4 \u05D0\u05D7\u05EA" : `\u05DC\u05D1\u05D3 ${alone} \u05E0\u05E7\u05D5\u05D3\u05D5\u05EA, \u05E2\u05DD \u05DC\u05D5\u05D2\u05D9 \u05E0\u05E7\u05D5\u05D3\u05D4 \u05D0\u05D7\u05EA` })
       ] })
     ] });
   }
-  var import_react44, import_jsx_runtime43;
+  var import_react45, import_jsx_runtime44;
   var init_HelpRow = __esm({
     "src/components/feed/questions/HelpRow.tsx"() {
       "use strict";
       init_define_process_env();
-      import_react44 = __toESM(require_react());
-      import_jsx_runtime43 = __toESM(require_jsx_runtime());
+      import_react45 = __toESM(require_react());
+      import_jsx_runtime44 = __toESM(require_jsx_runtime());
     }
   });
 
@@ -29375,40 +29376,40 @@
   function Rush(props) {
     const { questionId, choices, verdict, busy, held: held2, onAnswer, paceMs, running } = props;
     const about = paceMs < 6e4 ? `${Math.round(paceMs / 5e3) * 5} \u05E9\u05E0\u05D9\u05D5\u05EA` : paceMs < 9e4 ? "\u05D3\u05E7\u05D4" : "\u05D3\u05E7\u05D4 \u05D5\u05D7\u05E6\u05D9";
-    const box3 = (0, import_react45.useRef)(null);
+    const box3 = (0, import_react46.useRef)(null);
     useShrink(box3, choices.join());
-    return /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("div", { ref: box3, className: "fd-rush", "data-q": questionId, children: [
-      !verdict && /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("div", { className: "fd-pace", "data-running": running && busy == null ? 1 : 0, style: { "--pace": `${paceMs}ms` }, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("svg", { viewBox: "0 0 44 44", "aria-hidden": true, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("circle", { cx: "22", cy: "22", r: "19" }),
-          /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("circle", { cx: "22", cy: "22", r: "19", pathLength: "1" })
+    return /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { ref: box3, className: "fd-rush", "data-q": questionId, children: [
+      !verdict && /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: "fd-pace", "data-running": running && busy == null ? 1 : 0, style: { "--pace": `${paceMs}ms` }, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("svg", { viewBox: "0 0 44 44", "aria-hidden": true, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("circle", { cx: "22", cy: "22", r: "19" }),
+          /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("circle", { cx: "22", cy: "22", r: "19", pathLength: "1" })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("p", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("p", { children: [
           "\u05D1\u05E2\u05E8\u05DA ",
           about,
-          /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("small", { children: "\u05D1\u05DC\u05D9 \u05DC\u05D7\u05E5, \u05D6\u05D4 \u05E8\u05E7 \u05D4\u05E7\u05E6\u05D1" })
+          /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("small", { children: "\u05D1\u05DC\u05D9 \u05DC\u05D7\u05E5, \u05D6\u05D4 \u05E8\u05E7 \u05D4\u05E7\u05E6\u05D1" })
         ] })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("div", { className: "fd-chips", children: choices.map((c, i2) => {
+      /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("div", { className: "fd-chips", children: choices.map((c, i2) => {
         const st = choiceState(i2, props);
-        return /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("button", { type: "button", className: "fd-pop", "data-st": st, style: { "--n": i2 }, disabled: held2 || busy != null || Boolean(verdict), onClick: () => onAnswer(i2), children: [
-          verdict && (st === "right" || st === "wrong") && /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("i", { className: "fd-mk", "aria-hidden": true, children: st === "right" ? "\u2713" : "\u2715" }),
-          /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("span", { className: "sr-only", children: stateWord(st) }),
-          /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("span", { className: "min-w-0 max-w-full", "data-fit": true, children: /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(FeedText, { children: c }) })
+        return /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("button", { type: "button", className: "fd-pop", "data-st": st, style: { "--n": i2 }, disabled: held2 || busy != null || Boolean(verdict), onClick: () => onAnswer(i2), children: [
+          verdict && (st === "right" || st === "wrong") && /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("i", { className: "fd-mk", "aria-hidden": true, children: st === "right" ? "\u2713" : "\u2715" }),
+          /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("span", { className: "sr-only", children: stateWord(st) }),
+          /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("span", { className: "min-w-0 max-w-full", "data-fit": true, children: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(FeedText, { children: c }) })
         ] }, i2);
       }) })
     ] });
   }
-  var import_react45, import_jsx_runtime44;
+  var import_react46, import_jsx_runtime45;
   var init_Rush = __esm({
     "src/components/feed/questions/Rush.tsx"() {
       "use strict";
       init_define_process_env();
-      import_react45 = __toESM(require_react());
+      import_react46 = __toESM(require_react());
       init_FeedTex();
       init_shared();
       init_useShrink();
-      import_jsx_runtime44 = __toESM(require_jsx_runtime());
+      import_jsx_runtime45 = __toESM(require_jsx_runtime());
     }
   });
 
@@ -29424,42 +29425,42 @@
     return { title: "\u05DC\u05D0 \u05D4\u05E4\u05E2\u05DD", sub: v.rushed ? `\u05D6\u05D4 \u05D4\u05D9\u05D4 \u05DE\u05D4\u05E8 \u05D9\u05D5\u05EA\u05E8 \u05DE\u05D6\u05DE\u05DF \u05D4\u05E7\u05E8\u05D9\u05D0\u05D4, \u05D0\u05D6 \u05D6\u05D4 \u05DC\u05D0 \u05E0\u05E1\u05E4\u05E8 \u05DC\u05D9\u05E2\u05D3. ${next}` : next, pose: "shy" };
   }
   function VerdictSheet({ verdict, scrollAfter, contest, onSolution, onNext }) {
-    const [open2, setOpen] = (0, import_react46.useState)(false);
-    const sheet2 = (0, import_react46.useRef)(null);
-    (0, import_react46.useEffect)(() => {
+    const [open2, setOpen] = (0, import_react47.useState)(false);
+    const sheet2 = (0, import_react47.useRef)(null);
+    (0, import_react47.useEffect)(() => {
       if (scrollAfter == null) return;
       const t = setTimeout(() => sheet2.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }), scrollAfter);
       return () => clearTimeout(t);
     }, [scrollAfter]);
     const say = words(verdict);
     const answer = verdict.answerText && (verdict.outcome !== "right" || verdict.answerIndex === 1) ? verdict.answerText : null;
-    return /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: "fd-verdict", ref: sheet2, role: "status", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Lugi, { className: "fd-vlugi", pose: say.pose, after: 350 }, say.pose),
-      /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("h3", { children: say.title }),
-      /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("p", { className: "fd-sub", children: say.sub }),
-      verdict.points > 0 && /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("span", { className: "fd-points", children: verdict.points === 1 ? "\u05E0\u05E7\u05D5\u05D3\u05D4 \u05D0\u05D7\u05EA" : `${verdict.points} \u05E0\u05E7\u05D5\u05D3\u05D5\u05EA` }),
-      answer && /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: "fd-truth", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("span", { children: "\u05D4\u05EA\u05E9\u05D5\u05D1\u05D4 \u05D4\u05E0\u05DB\u05D5\u05E0\u05D4:" }),
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(FeedText, { children: answer })
+    return /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)("div", { className: "fd-verdict", ref: sheet2, role: "status", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(Lugi, { className: "fd-vlugi", pose: say.pose, after: 350 }, say.pose),
+      /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("h3", { children: say.title }),
+      /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("p", { className: "fd-sub", children: say.sub }),
+      verdict.points > 0 && /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("span", { className: "fd-points", children: verdict.points === 1 ? "\u05E0\u05E7\u05D5\u05D3\u05D4 \u05D0\u05D7\u05EA" : `${verdict.points} \u05E0\u05E7\u05D5\u05D3\u05D5\u05EA` }),
+      answer && /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)("div", { className: "fd-truth", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("span", { children: "\u05D4\u05EA\u05E9\u05D5\u05D1\u05D4 \u05D4\u05E0\u05DB\u05D5\u05E0\u05D4:" }),
+        /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(FeedText, { children: answer })
       ] }),
-      verdict.explanation && (verdict.outcome !== "right" || open2 ? /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("div", { className: "fd-expl", children: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(FeedText, { prose: true, children: verdict.explanation }) }) : /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("div", { children: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("button", { type: "button", className: "fd-more", onClick: () => setOpen(true), children: "\u05DC\u05DE\u05D4 \u05D6\u05D4 \u05E0\u05DB\u05D5\u05DF?" }) })),
-      verdict.outcome !== "right" && !contest && /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("button", { type: "button", className: "fd-more", onClick: onSolution, children: "\u05DC\u05E4\u05EA\u05E8\u05D5\u05DF \u05E9\u05DC\u05D1 \u05D0\u05D7\u05E8 \u05E9\u05DC\u05D1" }),
-      /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("button", { type: "button", className: "fd-on", onClick: onNext, children: [
+      verdict.explanation && (verdict.outcome !== "right" || open2 ? /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("div", { className: "fd-expl", children: /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(FeedText, { prose: true, children: verdict.explanation }) }) : /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("div", { children: /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("button", { type: "button", className: "fd-more", onClick: () => setOpen(true), children: "\u05DC\u05DE\u05D4 \u05D6\u05D4 \u05E0\u05DB\u05D5\u05DF?" }) })),
+      verdict.outcome !== "right" && !contest && /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("button", { type: "button", className: "fd-more", onClick: onSolution, children: "\u05DC\u05E4\u05EA\u05E8\u05D5\u05DF \u05E9\u05DC\u05D1 \u05D0\u05D7\u05E8 \u05E9\u05DC\u05D1" }),
+      /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)("button", { type: "button", className: "fd-on", onClick: onNext, children: [
         verdict.repair ? "\u05DC\u05E7\u05DC\u05D9\u05E4 \u05E9\u05DE\u05E1\u05D1\u05D9\u05E8 \u05D0\u05EA \u05D6\u05D4" : contest === "last" ? "\u05DC\u05EA\u05D5\u05E6\u05D0\u05D5\u05EA" : contest ? "\u05DC\u05E9\u05D0\u05DC\u05D4 \u05D4\u05D1\u05D0\u05D4" : "\u05D4\u05DC\u05D0\u05D4",
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(ChevronDown, { className: "h-5 w-5", strokeWidth: 2.8, "aria-hidden": true })
+        /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(ChevronDown, { className: "h-5 w-5", strokeWidth: 2.8, "aria-hidden": true })
       ] })
     ] });
   }
-  var import_react46, import_jsx_runtime45;
+  var import_react47, import_jsx_runtime46;
   var init_VerdictSheet = __esm({
     "src/components/feed/questions/VerdictSheet.tsx"() {
       "use strict";
       init_define_process_env();
-      import_react46 = __toESM(require_react());
+      import_react47 = __toESM(require_react());
       init_lucide_react();
       init_FeedTex();
       init_Lugi();
-      import_jsx_runtime45 = __toESM(require_jsx_runtime());
+      import_jsx_runtime46 = __toESM(require_jsx_runtime());
     }
   });
 
@@ -29491,21 +29492,21 @@
     onNext,
     contest
   }) {
-    const [held2, setHeld] = (0, import_react47.useState)(holdMs > 0);
-    (0, import_react47.useEffect)(() => {
+    const [held2, setHeld] = (0, import_react48.useState)(holdMs > 0);
+    (0, import_react48.useEffect)(() => {
       if (!held2 || !active) return;
       const t = setTimeout(() => setHeld(false), holdMs);
       return () => clearTimeout(t);
     }, [held2, active, holdMs]);
-    (0, import_react47.useEffect)(() => {
+    (0, import_react48.useEffect)(() => {
       if (active) for (const pose2 of ["joy", "shy"]) new Image().src = lugiSrc(pose2);
     }, [active]);
-    const [restored] = (0, import_react47.useState)(() => Boolean(verdict));
-    const [entered, setEntered] = (0, import_react47.useState)(active);
+    const [restored] = (0, import_react48.useState)(() => Boolean(verdict));
+    const [entered, setEntered] = (0, import_react48.useState)(active);
     if (active && !entered) setEntered(true);
-    const fig = (0, import_react47.useRef)(null);
+    const fig = (0, import_react48.useRef)(null);
     const answered = Boolean(verdict);
-    (0, import_react47.useLayoutEffect)(() => {
+    (0, import_react48.useLayoutEffect)(() => {
       const el = fig.current;
       if (!el || answered) return;
       const ro = new ResizeObserver(() => el.offsetHeight && el.style.setProperty("--fig-h", `${el.offsetHeight}px`));
@@ -29514,22 +29515,22 @@
     }, [answered]);
     const plain = prompt.replace(/\\[a-zA-Z]+|[{}$\\]/g, "").length;
     const choicesProps = { questionId, choices, verdict, busy, held: held2, onAnswer };
-    return /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("div", { className: "fd-q", "data-form": form, "data-in": restored ? "done" : entered ? 1 : 0, "data-answered": verdict ? 1 : 0, children: /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("div", { className: "fd-col", children: /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)("div", { className: "fd-qscroll", children: [
-      !verdict && (retry || whyText(why)) && /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("p", { className: "fd-why", children: retry ? "\u05E9\u05D0\u05DC\u05D4 \u05D7\u05D3\u05E9\u05D4 \u05E2\u05DC \u05DE\u05E9\u05D4\u05D5 \u05E9\u05DB\u05D1\u05E8 \u05E4\u05D2\u05E9\u05EA" : whyText(why) }),
-      /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("div", { className: "fd-prompt", "data-len": plain < 75 ? "s" : plain < 150 ? "m" : "l", children: /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(FeedText, { children: prompt }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("div", { className: "fd-qfig", ref: fig, children: /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(QuestionFigure, { id: questionId, className: "!my-2 !border-0 [&_svg]:!max-h-[clamp(165px,28cqh,250px)]" }) }),
-      form === "duel" ? /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(Duel, { ...choicesProps }) : form === "claim" ? /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(Claim, { ...choicesProps }) : form === "rush" ? /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(Rush, { ...choicesProps, paceMs, running: active }) : /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(Cards, { ...choicesProps }),
-      !verdict && /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(HelpRow, { held: held2, active, holdMs, busy, failed, helped, contest: Boolean(contest), alone: form === "duel" || form === "claim" ? 2 : 3, onRetry, onDontKnow: () => onAnswer(null), onLugi }),
-      verdict && /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(VerdictSheet, { verdict, scrollAfter: restored ? null : form === "cards" ? 260 : 800, contest, onSolution, onNext })
+    return /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "fd-q", "data-form": form, "data-in": restored ? "done" : entered ? 1 : 0, "data-answered": verdict ? 1 : 0, children: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "fd-col", children: /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "fd-qscroll", children: [
+      !verdict && (retry || whyText(why)) && /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("p", { className: "fd-why", children: retry ? "\u05E9\u05D0\u05DC\u05D4 \u05D7\u05D3\u05E9\u05D4 \u05E2\u05DC \u05DE\u05E9\u05D4\u05D5 \u05E9\u05DB\u05D1\u05E8 \u05E4\u05D2\u05E9\u05EA" : whyText(why) }),
+      /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "fd-prompt", "data-len": plain < 75 ? "s" : plain < 150 ? "m" : "l", children: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(FeedText, { children: prompt }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "fd-qfig", ref: fig, children: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(QuestionFigure, { id: questionId, className: "!my-2 !border-0 [&_svg]:!max-h-[clamp(165px,28cqh,250px)]" }) }),
+      form === "duel" ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Duel, { ...choicesProps }) : form === "claim" ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Claim, { ...choicesProps }) : form === "rush" ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Rush, { ...choicesProps, paceMs, running: active }) : /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Cards, { ...choicesProps }),
+      !verdict && /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(HelpRow, { held: held2, active, holdMs, busy, failed, helped, contest: Boolean(contest), alone: form === "duel" || form === "claim" ? 2 : 3, onRetry, onDontKnow: () => onAnswer(null), onLugi }),
+      verdict && /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(VerdictSheet, { verdict, scrollAfter: restored ? null : form === "cards" ? 260 : 800, contest, onSolution, onNext })
     ] }) }) });
   }
-  var import_react47, import_jsx_runtime46;
+  var import_react48, import_jsx_runtime47;
   var init_QuestionStage = __esm({
     "src/components/feed/QuestionStage.tsx"() {
       "use strict";
       "use client";
       init_define_process_env();
-      import_react47 = __toESM(require_react());
+      import_react48 = __toESM(require_react());
       init_FeedTex();
       init_Lugi();
       init_QuestionFigure();
@@ -29541,7 +29542,7 @@
       init_Rush();
       init_VerdictSheet();
       init_questions();
-      import_jsx_runtime46 = __toESM(require_jsx_runtime());
+      import_jsx_runtime47 = __toESM(require_jsx_runtime());
     }
   });
 
@@ -29557,7 +29558,7 @@
     default: () => Challenge
   });
   function Five({ marks, at: at2 }) {
-    return /* @__PURE__ */ (0, import_jsx_runtime52.jsx)("div", { className: "fd-five", role: "img", "aria-label": `${marks.filter((m) => m != null).length} \u05DE\u05EA\u05D5\u05DA 5 \u05E0\u05E2\u05E0\u05D5, ${marks.filter(Boolean).length} \u05E0\u05DB\u05D5\u05DF`, children: marks.map((m, i2) => /* @__PURE__ */ (0, import_jsx_runtime52.jsx)("i", { "data-m": m == null ? i2 === at2 ? "now" : "open" : m ? "right" : "wrong", children: m == null ? i2 + 1 : m ? "\u2713" : "\u2715" }, i2)) });
+    return /* @__PURE__ */ (0, import_jsx_runtime53.jsx)("div", { className: "fd-five", role: "img", "aria-label": `${marks.filter((m) => m != null).length} \u05DE\u05EA\u05D5\u05DA 5 \u05E0\u05E2\u05E0\u05D5, ${marks.filter(Boolean).length} \u05E0\u05DB\u05D5\u05DF`, children: marks.map((m, i2) => /* @__PURE__ */ (0, import_jsx_runtime53.jsx)("i", { "data-m": m == null ? i2 === at2 ? "now" : "open" : m ? "right" : "wrong", children: m == null ? i2 + 1 : m ? "\u2713" : "\u2715" }, i2)) });
   }
   function Challenge({
     code: opened,
@@ -29569,16 +29570,16 @@
     onCode,
     onClose
   }) {
-    const [code, setCode] = (0, import_react57.useState)(opened);
-    const [state, setState] = (0, import_react57.useState)(null);
-    const [lobby, setLobby] = (0, import_react57.useState)(null);
-    const [topic, setTopic] = (0, import_react57.useState)(null);
-    const [problem, setProblem] = (0, import_react57.useState)(null);
-    const [busy, setBusy] = (0, import_react57.useState)(false);
-    const [at2, setAt] = (0, import_react57.useState)(null);
-    const since = (0, import_react57.useRef)(0);
-    const life = (0, import_react57.useRef)(null);
-    const load2 = (0, import_react57.useCallback)(async (c) => {
+    const [code, setCode] = (0, import_react58.useState)(opened);
+    const [state, setState] = (0, import_react58.useState)(null);
+    const [lobby, setLobby] = (0, import_react58.useState)(null);
+    const [topic, setTopic] = (0, import_react58.useState)(null);
+    const [problem, setProblem] = (0, import_react58.useState)(null);
+    const [busy, setBusy] = (0, import_react58.useState)(false);
+    const [at2, setAt] = (0, import_react58.useState)(null);
+    const since = (0, import_react58.useRef)(0);
+    const life = (0, import_react58.useRef)(null);
+    const load2 = (0, import_react58.useCallback)(async (c) => {
       life.current?.abort();
       const stop = life.current = new AbortController();
       try {
@@ -29597,7 +29598,7 @@
         if (!stop.signal.aborted) setProblem("net");
       }
     }, []);
-    (0, import_react57.useEffect)(() => {
+    (0, import_react58.useEffect)(() => {
       queueMicrotask(() => void load2(code));
       return () => life.current?.abort();
     }, [code, load2]);
@@ -29633,7 +29634,7 @@
     const q = questions && !state?.board && place2 >= 0 ? questions[place2] : null;
     const finished = Boolean(questions && !q);
     const shown = q?.item;
-    (0, import_react57.useEffect)(() => {
+    (0, import_react58.useEffect)(() => {
       if (shown) since.current = performance.now();
     }, [shown]);
     const answer = (choice) => {
@@ -29641,13 +29642,13 @@
       setAt(place2);
       onAnswer(q.item, choice, Math.round(performance.now() - since.current));
     };
-    (0, import_react57.useEffect)(() => {
+    (0, import_react58.useEffect)(() => {
       if (!finished || !live || !code) return;
       if (!state?.board) queueMicrotask(() => void load2(code));
       const t = setInterval(() => void load2(code), 2e4);
       return () => clearInterval(t);
     }, [finished, live, code, state?.board, load2]);
-    (0, import_react57.useEffect)(() => {
+    (0, import_react58.useEffect)(() => {
       const onKey = (e) => {
         if (e.key === "Escape") onClose();
       };
@@ -29660,9 +29661,9 @@
       return v ? v.outcome === "right" : null;
     });
     const send = () => state && onShare(state.code, me ? `\u05D0\u05EA\u05D2\u05E8 5 \u05D1${state.topic}: \u05D9\u05E6\u05D0 \u05DC\u05D9 ${me.right} \u05DE\u05EA\u05D5\u05DA 5. \u05DB\u05DE\u05D4 \u05D9\u05E6\u05D0 \u05DC\u05DA?` : `\u05D0\u05EA\u05D2\u05E8 5: \u05D7\u05DE\u05E9 \u05E9\u05D0\u05DC\u05D5\u05EA \u05D1${state.topic}. \u05DB\u05DE\u05D4 \u05D9\u05E6\u05D0 \u05DC\u05DA?`);
-    const alert = problem && /* @__PURE__ */ (0, import_jsx_runtime52.jsx)("p", { className: "fd-oops", role: "alert", children: PROBLEMS[problem] });
-    return /* @__PURE__ */ (0, import_jsx_runtime52.jsx)("div", { className: "fd-sheet fd-arena", role: "dialog", "aria-modal": "true", "aria-label": "\u05D0\u05EA\u05D2\u05E8 5", children: q ? /* @__PURE__ */ (0, import_jsx_runtime52.jsxs)(import_jsx_runtime52.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime52.jsx)(
+    const alert = problem && /* @__PURE__ */ (0, import_jsx_runtime53.jsx)("p", { className: "fd-oops", role: "alert", children: PROBLEMS[problem] });
+    return /* @__PURE__ */ (0, import_jsx_runtime53.jsx)("div", { className: "fd-sheet fd-arena", role: "dialog", "aria-modal": "true", "aria-label": "\u05D0\u05EA\u05D2\u05E8 5", children: q ? /* @__PURE__ */ (0, import_jsx_runtime53.jsxs)(import_jsx_runtime53.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime53.jsx)(
         QuestionStage,
         {
           questionId: q.questionId,
@@ -29686,76 +29687,76 @@
         },
         q.item
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime52.jsxs)("div", { className: "fd-bar5", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime52.jsx)(Five, { marks: questions.map((x, i2) => verdicts[x.item] ? marks[i2] : null), at: place2 }),
-        /* @__PURE__ */ (0, import_jsx_runtime52.jsx)("button", { type: "button", className: "fd-shut", onClick: onClose, "aria-label": "\u05E1\u05D2\u05D9\u05E8\u05EA \u05D4\u05D0\u05EA\u05D2\u05E8", children: /* @__PURE__ */ (0, import_jsx_runtime52.jsx)(X, { className: "h-5 w-5", strokeWidth: 2.6, "aria-hidden": true }) })
+      /* @__PURE__ */ (0, import_jsx_runtime53.jsxs)("div", { className: "fd-bar5", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime53.jsx)(Five, { marks: questions.map((x, i2) => verdicts[x.item] ? marks[i2] : null), at: place2 }),
+        /* @__PURE__ */ (0, import_jsx_runtime53.jsx)("button", { type: "button", className: "fd-shut", onClick: onClose, "aria-label": "\u05E1\u05D2\u05D9\u05E8\u05EA \u05D4\u05D0\u05EA\u05D2\u05E8", children: /* @__PURE__ */ (0, import_jsx_runtime53.jsx)(X, { className: "h-5 w-5", strokeWidth: 2.6, "aria-hidden": true }) })
       ] })
-    ] }) : /* @__PURE__ */ (0, import_jsx_runtime52.jsx)("div", { className: "fd-col", children: /* @__PURE__ */ (0, import_jsx_runtime52.jsxs)("div", { className: "fd-page", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime52.jsx)(Five, { marks: me ? me.answers : marks }),
-      !code ? /* @__PURE__ */ (0, import_jsx_runtime52.jsxs)(import_jsx_runtime52.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime52.jsx)("h2", { children: "\u05D0\u05EA\u05D2\u05E8 5" }),
-        /* @__PURE__ */ (0, import_jsx_runtime52.jsx)("p", { className: "fd-lead", children: "\u05D0\u05D5\u05EA\u05DF \u05D7\u05DE\u05E9 \u05E9\u05D0\u05DC\u05D5\u05EA \u05DC\u05DB\u05DC \u05DE\u05D9 \u05E9\u05DE\u05E7\u05D1\u05DC \u05D0\u05EA \u05D4\u05E7\u05D9\u05E9\u05D5\u05E8. \u05D1\u05E1\u05D5\u05E3 \u05E8\u05D5\u05D0\u05D9\u05DD \u05DB\u05DE\u05D4 \u05D9\u05E6\u05D0 \u05DC\u05DB\u05DC \u05D0\u05D7\u05D3." }),
-        lobby && /* @__PURE__ */ (0, import_jsx_runtime52.jsxs)("div", { className: "fd-topics", children: [
-          lobby.mine.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime52.jsxs)(import_jsx_runtime52.Fragment, { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime52.jsx)("h4", { children: "\u05D4\u05D0\u05EA\u05D2\u05E8\u05D9\u05DD \u05E9\u05DC\u05D9" }),
-            lobby.mine.slice(0, 3).map((m) => /* @__PURE__ */ (0, import_jsx_runtime52.jsxs)("button", { type: "button", className: "fd-mine", onClick: () => show(m.code), children: [
-              /* @__PURE__ */ (0, import_jsx_runtime52.jsx)("b", { children: m.topic }),
-              /* @__PURE__ */ (0, import_jsx_runtime52.jsx)("span", { children: [m.by && `\u05E9\u05DC ${m.by}`, m.right == null ? "\u05E2\u05D5\u05D3 \u05DC\u05D0 \u05E1\u05D9\u05D9\u05DE\u05EA" : `\u05D9\u05E6\u05D0 \u05DC\u05DA ${m.right} \u05DE\u05EA\u05D5\u05DA 5`, m.finished === 1 ? "\u05E1\u05D9\u05D9\u05DD \u05D0\u05D7\u05D3" : m.finished > 1 && `\u05E1\u05D9\u05D9\u05DE\u05D5 ${m.finished}`].filter(Boolean).join(" \xB7 ") })
+    ] }) : /* @__PURE__ */ (0, import_jsx_runtime53.jsx)("div", { className: "fd-col", children: /* @__PURE__ */ (0, import_jsx_runtime53.jsxs)("div", { className: "fd-page", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime53.jsx)(Five, { marks: me ? me.answers : marks }),
+      !code ? /* @__PURE__ */ (0, import_jsx_runtime53.jsxs)(import_jsx_runtime53.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime53.jsx)("h2", { children: "\u05D0\u05EA\u05D2\u05E8 5" }),
+        /* @__PURE__ */ (0, import_jsx_runtime53.jsx)("p", { className: "fd-lead", children: "\u05D0\u05D5\u05EA\u05DF \u05D7\u05DE\u05E9 \u05E9\u05D0\u05DC\u05D5\u05EA \u05DC\u05DB\u05DC \u05DE\u05D9 \u05E9\u05DE\u05E7\u05D1\u05DC \u05D0\u05EA \u05D4\u05E7\u05D9\u05E9\u05D5\u05E8. \u05D1\u05E1\u05D5\u05E3 \u05E8\u05D5\u05D0\u05D9\u05DD \u05DB\u05DE\u05D4 \u05D9\u05E6\u05D0 \u05DC\u05DB\u05DC \u05D0\u05D7\u05D3." }),
+        lobby && /* @__PURE__ */ (0, import_jsx_runtime53.jsxs)("div", { className: "fd-topics", children: [
+          lobby.mine.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime53.jsxs)(import_jsx_runtime53.Fragment, { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime53.jsx)("h4", { children: "\u05D4\u05D0\u05EA\u05D2\u05E8\u05D9\u05DD \u05E9\u05DC\u05D9" }),
+            lobby.mine.slice(0, 3).map((m) => /* @__PURE__ */ (0, import_jsx_runtime53.jsxs)("button", { type: "button", className: "fd-mine", onClick: () => show(m.code), children: [
+              /* @__PURE__ */ (0, import_jsx_runtime53.jsx)("b", { children: m.topic }),
+              /* @__PURE__ */ (0, import_jsx_runtime53.jsx)("span", { children: [m.by && `\u05E9\u05DC ${m.by}`, m.right == null ? "\u05E2\u05D5\u05D3 \u05DC\u05D0 \u05E1\u05D9\u05D9\u05DE\u05EA" : `\u05D9\u05E6\u05D0 \u05DC\u05DA ${m.right} \u05DE\u05EA\u05D5\u05DA 5`, m.finished === 1 ? "\u05E1\u05D9\u05D9\u05DD \u05D0\u05D7\u05D3" : m.finished > 1 && `\u05E1\u05D9\u05D9\u05DE\u05D5 ${m.finished}`].filter(Boolean).join(" \xB7 ") })
             ] }, m.code)),
-            /* @__PURE__ */ (0, import_jsx_runtime52.jsx)("h4", { children: "\u05D0\u05EA\u05D2\u05E8 \u05D7\u05D3\u05E9" })
+            /* @__PURE__ */ (0, import_jsx_runtime53.jsx)("h4", { children: "\u05D0\u05EA\u05D2\u05E8 \u05D7\u05D3\u05E9" })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime52.jsx)("div", { role: "group", "aria-label": "\u05E0\u05D5\u05E9\u05D0", children: [{ id: null, name: "\u05E7\u05E6\u05EA \u05DE\u05D4\u05DB\u05D5\u05DC" }, ...lobby.topics].map((t) => /* @__PURE__ */ (0, import_jsx_runtime52.jsx)("button", { type: "button", className: "fd-topic", "aria-pressed": topic === t.id, onClick: () => setTopic(t.id), children: t.name }, t.id ?? "all")) })
+          /* @__PURE__ */ (0, import_jsx_runtime53.jsx)("div", { role: "group", "aria-label": "\u05E0\u05D5\u05E9\u05D0", children: [{ id: null, name: "\u05E7\u05E6\u05EA \u05DE\u05D4\u05DB\u05D5\u05DC" }, ...lobby.topics].map((t) => /* @__PURE__ */ (0, import_jsx_runtime53.jsx)("button", { type: "button", className: "fd-topic", "aria-pressed": topic === t.id, onClick: () => setTopic(t.id), children: t.name }, t.id ?? "all")) })
         ] }),
-        !lobby && !problem && /* @__PURE__ */ (0, import_jsx_runtime52.jsx)(Dots, {}),
+        !lobby && !problem && /* @__PURE__ */ (0, import_jsx_runtime53.jsx)(Dots, {}),
         alert,
-        lobby ? /* @__PURE__ */ (0, import_jsx_runtime52.jsx)("button", { type: "button", className: "fd-on", disabled: busy, onClick: () => void create(), children: busy ? "\u05E8\u05D2\u05E2\u2026" : "\u05DC\u05E4\u05EA\u05D5\u05D7 \u05D0\u05EA\u05D2\u05E8" }) : problem && /* @__PURE__ */ (0, import_jsx_runtime52.jsx)("button", { type: "button", className: "fd-on", onClick: () => void load2(null), children: "\u05DC\u05E0\u05E1\u05D5\u05EA \u05E9\u05D5\u05D1" })
-      ] }) : !state ? /* @__PURE__ */ (0, import_jsx_runtime52.jsxs)(import_jsx_runtime52.Fragment, { children: [
-        problem ? alert : /* @__PURE__ */ (0, import_jsx_runtime52.jsx)(Dots, {}),
-        problem && /* @__PURE__ */ (0, import_jsx_runtime52.jsx)("button", { type: "button", className: "fd-on", onClick: () => problem === "gone" ? show(null) : void load2(code), children: problem === "gone" ? "\u05DC\u05E4\u05EA\u05D5\u05D7 \u05D0\u05EA\u05D2\u05E8 \u05D7\u05D3\u05E9" : "\u05DC\u05E0\u05E1\u05D5\u05EA \u05E9\u05D5\u05D1" })
-      ] }) : !questions ? /* @__PURE__ */ (0, import_jsx_runtime52.jsxs)(import_jsx_runtime52.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime52.jsx)("h2", { children: state.mine ? "\u05D4\u05D0\u05EA\u05D2\u05E8 \u05DE\u05D5\u05DB\u05DF" : `\u05D0\u05EA\u05D2\u05E8 5 \u05E9\u05DC ${state.by}` }),
-        /* @__PURE__ */ (0, import_jsx_runtime52.jsx)("p", { className: "fd-lead", children: state.open ? `\u05D7\u05DE\u05E9 \u05E9\u05D0\u05DC\u05D5\u05EA: ${state.topic}. \u05E7\u05D5\u05D3\u05DD \u05E1\u05D5\u05E4\u05E8\u05D9\u05DD \u05DB\u05DE\u05D4 \u05E0\u05DB\u05D5\u05DF, \u05D5\u05E8\u05E7 \u05D0\u05DD \u05D9\u05E6\u05D0 \u05EA\u05D9\u05E7\u05D5, \u05DE\u05D9 \u05E2\u05E0\u05D4 \u05DE\u05D4\u05E8 \u05D9\u05D5\u05EA\u05E8.` : "\u05D4\u05D0\u05EA\u05D2\u05E8 \u05D4\u05D6\u05D4 \u05DB\u05D1\u05E8 \u05E0\u05E1\u05D2\u05E8. \u05D0\u05E4\u05E9\u05E8 \u05DC\u05E4\u05EA\u05D5\u05D7 \u05D0\u05D7\u05D3 \u05D7\u05D3\u05E9." }),
-        state.finished > 0 && /* @__PURE__ */ (0, import_jsx_runtime52.jsx)("p", { className: "fd-lead !mt-3 !font-extrabold", children: state.finished === 1 ? "\u05D0\u05D7\u05D3 \u05DB\u05D1\u05E8 \u05E1\u05D9\u05D9\u05DD." : `${state.finished} \u05DB\u05D1\u05E8 \u05E1\u05D9\u05D9\u05DE\u05D5.` }),
-        /* @__PURE__ */ (0, import_jsx_runtime52.jsx)("span", { className: "flex-1" }),
+        lobby ? /* @__PURE__ */ (0, import_jsx_runtime53.jsx)("button", { type: "button", className: "fd-on", disabled: busy, onClick: () => void create(), children: busy ? "\u05E8\u05D2\u05E2\u2026" : "\u05DC\u05E4\u05EA\u05D5\u05D7 \u05D0\u05EA\u05D2\u05E8" }) : problem && /* @__PURE__ */ (0, import_jsx_runtime53.jsx)("button", { type: "button", className: "fd-on", onClick: () => void load2(null), children: "\u05DC\u05E0\u05E1\u05D5\u05EA \u05E9\u05D5\u05D1" })
+      ] }) : !state ? /* @__PURE__ */ (0, import_jsx_runtime53.jsxs)(import_jsx_runtime53.Fragment, { children: [
+        problem ? alert : /* @__PURE__ */ (0, import_jsx_runtime53.jsx)(Dots, {}),
+        problem && /* @__PURE__ */ (0, import_jsx_runtime53.jsx)("button", { type: "button", className: "fd-on", onClick: () => problem === "gone" ? show(null) : void load2(code), children: problem === "gone" ? "\u05DC\u05E4\u05EA\u05D5\u05D7 \u05D0\u05EA\u05D2\u05E8 \u05D7\u05D3\u05E9" : "\u05DC\u05E0\u05E1\u05D5\u05EA \u05E9\u05D5\u05D1" })
+      ] }) : !questions ? /* @__PURE__ */ (0, import_jsx_runtime53.jsxs)(import_jsx_runtime53.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime53.jsx)("h2", { children: state.mine ? "\u05D4\u05D0\u05EA\u05D2\u05E8 \u05DE\u05D5\u05DB\u05DF" : `\u05D0\u05EA\u05D2\u05E8 5 \u05E9\u05DC ${state.by}` }),
+        /* @__PURE__ */ (0, import_jsx_runtime53.jsx)("p", { className: "fd-lead", children: state.open ? `\u05D7\u05DE\u05E9 \u05E9\u05D0\u05DC\u05D5\u05EA: ${state.topic}. \u05E7\u05D5\u05D3\u05DD \u05E1\u05D5\u05E4\u05E8\u05D9\u05DD \u05DB\u05DE\u05D4 \u05E0\u05DB\u05D5\u05DF, \u05D5\u05E8\u05E7 \u05D0\u05DD \u05D9\u05E6\u05D0 \u05EA\u05D9\u05E7\u05D5, \u05DE\u05D9 \u05E2\u05E0\u05D4 \u05DE\u05D4\u05E8 \u05D9\u05D5\u05EA\u05E8.` : "\u05D4\u05D0\u05EA\u05D2\u05E8 \u05D4\u05D6\u05D4 \u05DB\u05D1\u05E8 \u05E0\u05E1\u05D2\u05E8. \u05D0\u05E4\u05E9\u05E8 \u05DC\u05E4\u05EA\u05D5\u05D7 \u05D0\u05D7\u05D3 \u05D7\u05D3\u05E9." }),
+        state.finished > 0 && /* @__PURE__ */ (0, import_jsx_runtime53.jsx)("p", { className: "fd-lead !mt-3 !font-extrabold", children: state.finished === 1 ? "\u05D0\u05D7\u05D3 \u05DB\u05D1\u05E8 \u05E1\u05D9\u05D9\u05DD." : `${state.finished} \u05DB\u05D1\u05E8 \u05E1\u05D9\u05D9\u05DE\u05D5.` }),
+        /* @__PURE__ */ (0, import_jsx_runtime53.jsx)("span", { className: "flex-1" }),
         alert,
-        state.open ? /* @__PURE__ */ (0, import_jsx_runtime52.jsx)("button", { type: "button", className: "fd-on", disabled: busy, onClick: () => void join(), children: busy ? "\u05E8\u05D2\u05E2\u2026" : "\u05DE\u05EA\u05D7\u05D9\u05DC\u05D9\u05DD" }) : /* @__PURE__ */ (0, import_jsx_runtime52.jsx)("button", { type: "button", className: "fd-on", onClick: () => show(null), children: "\u05DC\u05E4\u05EA\u05D5\u05D7 \u05D0\u05EA\u05D2\u05E8 \u05D7\u05D3\u05E9" }),
-        state.mine && state.open && /* @__PURE__ */ (0, import_jsx_runtime52.jsx)(ShareButton, { onClick: send })
-      ] }) : !state.board || !me ? /* @__PURE__ */ (0, import_jsx_runtime52.jsxs)(import_jsx_runtime52.Fragment, { children: [
-        problem ? alert : /* @__PURE__ */ (0, import_jsx_runtime52.jsx)(Dots, {}),
-        problem && /* @__PURE__ */ (0, import_jsx_runtime52.jsx)("button", { type: "button", className: "fd-on", onClick: () => void load2(code), children: "\u05DC\u05E0\u05E1\u05D5\u05EA \u05E9\u05D5\u05D1" })
-      ] }) : /* @__PURE__ */ (0, import_jsx_runtime52.jsxs)(import_jsx_runtime52.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime52.jsx)("h2", { children: me.right === 5 ? "\u05D7\u05DE\u05E9 \u05DE\u05EA\u05D5\u05DA \u05D7\u05DE\u05E9!" : me.right < 2 ? "\u05E1\u05D9\u05D9\u05DE\u05EA \u05D0\u05EA \u05D4\u05D0\u05EA\u05D2\u05E8" : `\u05D9\u05E6\u05D0 \u05DC\u05DA ${me.right} \u05DE\u05EA\u05D5\u05DA 5` }),
-        /* @__PURE__ */ (0, import_jsx_runtime52.jsxs)("p", { className: "fd-lead", children: [
+        state.open ? /* @__PURE__ */ (0, import_jsx_runtime53.jsx)("button", { type: "button", className: "fd-on", disabled: busy, onClick: () => void join(), children: busy ? "\u05E8\u05D2\u05E2\u2026" : "\u05DE\u05EA\u05D7\u05D9\u05DC\u05D9\u05DD" }) : /* @__PURE__ */ (0, import_jsx_runtime53.jsx)("button", { type: "button", className: "fd-on", onClick: () => show(null), children: "\u05DC\u05E4\u05EA\u05D5\u05D7 \u05D0\u05EA\u05D2\u05E8 \u05D7\u05D3\u05E9" }),
+        state.mine && state.open && /* @__PURE__ */ (0, import_jsx_runtime53.jsx)(ShareButton, { onClick: send })
+      ] }) : !state.board || !me ? /* @__PURE__ */ (0, import_jsx_runtime53.jsxs)(import_jsx_runtime53.Fragment, { children: [
+        problem ? alert : /* @__PURE__ */ (0, import_jsx_runtime53.jsx)(Dots, {}),
+        problem && /* @__PURE__ */ (0, import_jsx_runtime53.jsx)("button", { type: "button", className: "fd-on", onClick: () => void load2(code), children: "\u05DC\u05E0\u05E1\u05D5\u05EA \u05E9\u05D5\u05D1" })
+      ] }) : /* @__PURE__ */ (0, import_jsx_runtime53.jsxs)(import_jsx_runtime53.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime53.jsx)("h2", { children: me.right === 5 ? "\u05D7\u05DE\u05E9 \u05DE\u05EA\u05D5\u05DA \u05D7\u05DE\u05E9!" : me.right < 2 ? "\u05E1\u05D9\u05D9\u05DE\u05EA \u05D0\u05EA \u05D4\u05D0\u05EA\u05D2\u05E8" : `\u05D9\u05E6\u05D0 \u05DC\u05DA ${me.right} \u05DE\u05EA\u05D5\u05DA 5` }),
+        /* @__PURE__ */ (0, import_jsx_runtime53.jsxs)("p", { className: "fd-lead", children: [
           me.right < 2 ? "\u05E9\u05D0\u05DC\u05D5\u05EA \u05D3\u05D5\u05DE\u05D5\u05EA \u05D9\u05D7\u05D6\u05E8\u05D5 \u05D0\u05DC\u05D9\u05DA \u05D1\u05DC\u05D5\u05D2\u05D9\u05E4\u05D9\u05D3, \u05E2\u05DD \u05E7\u05DC\u05D9\u05E4\u05D9\u05DD \u05E9\u05DE\u05E1\u05D1\u05D9\u05E8\u05D9\u05DD. " : "",
           state.board.length === 1 ? "\u05E2\u05D5\u05D3 \u05D0\u05E3 \u05D0\u05D7\u05D3 \u05DC\u05D0 \u05E1\u05D9\u05D9\u05DD \u05D7\u05D5\u05E5 \u05DE\u05DE\u05DA. \u05E9\u05DC\u05D7\u05D5 \u05D0\u05EA \u05D4\u05E7\u05D9\u05E9\u05D5\u05E8, \u05D5\u05D4\u05D8\u05D1\u05DC\u05D4 \u05EA\u05EA\u05DE\u05DC\u05D0 \u05DB\u05D0\u05DF." : `${state.topic}. \u05DB\u05D1\u05E8 \u05E1\u05D9\u05D9\u05DE\u05D5 ${state.board.length}.`
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime52.jsx)("ol", { className: "fd-ranks", children: state.board.map((r2, i2) => /* @__PURE__ */ (0, import_jsx_runtime52.jsxs)("li", { ref: r2.me ? intoView : void 0, "data-me": r2.me ? 1 : 0, style: { "--i": Math.min(i2, 8) }, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime52.jsx)("b", { children: r2.place }),
-          /* @__PURE__ */ (0, import_jsx_runtime52.jsx)("span", { children: r2.me ? `${r2.name} (\u05D6\u05D4 \u05D0\u05EA/\u05D4)` : r2.name }),
-          /* @__PURE__ */ (0, import_jsx_runtime52.jsxs)("em", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime53.jsx)("ol", { className: "fd-ranks", children: state.board.map((r2, i2) => /* @__PURE__ */ (0, import_jsx_runtime53.jsxs)("li", { ref: r2.me ? intoView : void 0, "data-me": r2.me ? 1 : 0, style: { "--i": Math.min(i2, 8) }, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime53.jsx)("b", { children: r2.place }),
+          /* @__PURE__ */ (0, import_jsx_runtime53.jsx)("span", { children: r2.me ? `${r2.name} (\u05D6\u05D4 \u05D0\u05EA/\u05D4)` : r2.name }),
+          /* @__PURE__ */ (0, import_jsx_runtime53.jsxs)("em", { children: [
             r2.right,
-            /* @__PURE__ */ (0, import_jsx_runtime52.jsx)("small", { children: "/5" })
+            /* @__PURE__ */ (0, import_jsx_runtime53.jsx)("small", { children: "/5" })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime52.jsx)("time", { children: clock(r2.secs) })
+          /* @__PURE__ */ (0, import_jsx_runtime53.jsx)("time", { children: clock(r2.secs) })
         ] }, i2)) }),
-        state.open && /* @__PURE__ */ (0, import_jsx_runtime52.jsx)(ShareButton, { first: true, onClick: send }),
-        /* @__PURE__ */ (0, import_jsx_runtime52.jsx)("button", { type: "button", className: "fd-again", onClick: () => show(null), children: "\u05D0\u05EA\u05D2\u05E8 \u05D7\u05D3\u05E9" })
+        state.open && /* @__PURE__ */ (0, import_jsx_runtime53.jsx)(ShareButton, { first: true, onClick: send }),
+        /* @__PURE__ */ (0, import_jsx_runtime53.jsx)("button", { type: "button", className: "fd-again", onClick: () => show(null), children: "\u05D0\u05EA\u05D2\u05E8 \u05D7\u05D3\u05E9" })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime52.jsx)("button", { type: "button", className: "fd-link", onClick: onClose, children: "\u05D7\u05D6\u05E8\u05D4 \u05DC\u05DC\u05D5\u05D2\u05D9\u05E4\u05D9\u05D3" })
+      /* @__PURE__ */ (0, import_jsx_runtime53.jsx)("button", { type: "button", className: "fd-link", onClick: onClose, children: "\u05D7\u05D6\u05E8\u05D4 \u05DC\u05DC\u05D5\u05D2\u05D9\u05E4\u05D9\u05D3" })
     ] }) }) });
   }
-  var import_react57, import_jsx_runtime52, PROBLEMS, clock, intoView, Dots, ShareButton;
+  var import_react58, import_jsx_runtime53, PROBLEMS, clock, intoView, Dots, ShareButton;
   var init_Challenge = __esm({
     "src/components/feed/Challenge.tsx"() {
       "use strict";
       "use client";
       init_define_process_env();
-      import_react57 = __toESM(require_react());
+      import_react58 = __toESM(require_react());
       init_lucide_react();
       init_QuestionStage();
       init_net();
       init_challenge();
-      import_jsx_runtime52 = __toESM(require_jsx_runtime());
+      import_jsx_runtime53 = __toESM(require_jsx_runtime());
       PROBLEMS = {
         net: "\u05D6\u05D4 \u05DC\u05D0 \u05E0\u05D8\u05E2\u05DF. \u05D0\u05E4\u05E9\u05E8 \u05DC\u05E0\u05E1\u05D5\u05EA \u05E9\u05D5\u05D1.",
         gone: "\u05D4\u05D0\u05EA\u05D2\u05E8 \u05D4\u05D6\u05D4 \u05DC\u05D0 \u05E0\u05DE\u05E6\u05D0. \u05D0\u05D5\u05DC\u05D9 \u05D4\u05E7\u05D9\u05E9\u05D5\u05E8 \u05E0\u05D7\u05EA\u05DA \u05D1\u05D3\u05E8\u05DA.",
@@ -29767,13 +29768,13 @@
         const list = row?.parentElement;
         if (row && list) list.scrollTop = row.offsetTop - list.offsetTop - list.clientHeight + row.offsetHeight + 6;
       };
-      Dots = () => /* @__PURE__ */ (0, import_jsx_runtime52.jsxs)("div", { className: "fd-dots", role: "status", "aria-label": "\u05D8\u05D5\u05E2\u05DF", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime52.jsx)("i", {}),
-        /* @__PURE__ */ (0, import_jsx_runtime52.jsx)("i", {}),
-        /* @__PURE__ */ (0, import_jsx_runtime52.jsx)("i", {})
+      Dots = () => /* @__PURE__ */ (0, import_jsx_runtime53.jsxs)("div", { className: "fd-dots", role: "status", "aria-label": "\u05D8\u05D5\u05E2\u05DF", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime53.jsx)("i", {}),
+        /* @__PURE__ */ (0, import_jsx_runtime53.jsx)("i", {}),
+        /* @__PURE__ */ (0, import_jsx_runtime53.jsx)("i", {})
       ] });
-      ShareButton = ({ first, onClick }) => /* @__PURE__ */ (0, import_jsx_runtime52.jsxs)("button", { type: "button", className: first ? "fd-on" : "fd-again", onClick, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime52.jsx)(Send, { className: "h-[18px] w-[18px]", strokeWidth: 2.5, "aria-hidden": true }),
+      ShareButton = ({ first, onClick }) => /* @__PURE__ */ (0, import_jsx_runtime53.jsxs)("button", { type: "button", className: first ? "fd-on" : "fd-again", onClick, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime53.jsx)(Send, { className: "h-[18px] w-[18px]", strokeWidth: 2.5, "aria-hidden": true }),
         "\u05DC\u05E9\u05DC\u05D5\u05D7 \u05DC\u05D7\u05D1\u05E8\u05D9\u05DD"
       ] });
     }
@@ -29786,7 +29787,7 @@
 
   // src/components/feed/ClipStage.tsx
   init_define_process_env();
-  var import_react32 = __toESM(require_react());
+  var import_react33 = __toESM(require_react());
   init_lucide_react();
   init_clip();
 
@@ -30382,7 +30383,7 @@
           const first = sent2[i2 - 1]?.do?.from !== d.from;
           return /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { className: "sc-msg", "data-me": d.from === "me" ? 1 : 0, "data-new": live && i2 === beat ? 1 : 0, "data-tone": who?.tone ?? d.from, children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { children: /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "sc-row", children: [
             /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "sc-bubble fd-mark", children: [
-              first && d.from !== "me" && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("small", { children: who?.name ?? "\u05DC\u05D5\u05D2\u05D9" }),
+              first && d.from !== "me" && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("small", { children: who?.name ?? "\u05DC\u05D5\u05D2\u05D9\u05E4\u05D5\u05E7\u05E1" }),
               /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("p", { children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Caption, { text: b.say }) }),
               b.math?.map((m) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(FitTex, { tex: m, big: 27 }, m)),
               d.react && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("em", { children: d.react })
@@ -30397,7 +30398,7 @@
         }),
         kind === "takeaway" && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { className: "sc-pin", style: { "--i": 0 }, children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Big, { text: script2.takeaway, ink: true, label: "\u{1F4CC} \u05D4\u05D5\u05D3\u05E2\u05D4 \u05E0\u05E2\u05D5\u05E6\u05D4" }) })
       ] }),
-      now2?.ask && "options" in now2.ask && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Options2, { options: now2.ask.options, answer: now2.ask.answer, tried, onTry, wait }, beat)
+      now2?.ask && "options" in now2.ask && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Options2, { options: now2.ask.options, answer: now2.ask.answer, why: now2.ask.why, tried, onTry, wait }, beat)
     ] });
   }
 
@@ -30462,7 +30463,7 @@
         height && /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("em", { children: height }, height)
       ] }),
       now2?.math && kind === "beat" && /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("div", { className: "sc-card", children: now2.math.map((m, i2) => /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("div", { style: { animationDelay: `${1.2 + i2 * 1.8}s` }, children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(FitTex, { tex: m, big: 34 }) }, m)) }, `card${beat}`),
-      now2?.ask && "options" in now2.ask && /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Options2, { options: now2.ask.options, answer: now2.ask.answer, tried, onTry, wait }, `ask${beat}`)
+      now2?.ask && "options" in now2.ask && /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Options2, { options: now2.ask.options, answer: now2.ask.answer, why: now2.ask.why, tried, onTry, wait }, `ask${beat}`)
     ] });
   }
 
@@ -30508,10 +30509,10 @@
     return out2;
   }
   var home = (s) => [W - 0.1 - CW / 2 - s.col * CW, TOP + CH / 2 + s.row * CH];
-  function sheet(g, x, y, size, few, marked, turn2 = 0) {
+  function sheet(g, x, y, size, few, marked, turn3 = 0) {
     g.save();
     g.translate(x, y);
-    if (turn2) g.rotate(turn2);
+    if (turn3) g.rotate(turn3);
     const [w, h] = [size * 0.74, size];
     if (marked) {
       g.fillStyle = RED;
@@ -30556,11 +30557,11 @@
   }
   var [LINE, MW, MH] = [15, 0.64, 0.585];
   var mixed = (slot) => [W / 2 + (slot % LINE - (LINE - 1) / 2) * MW, 2.6 + Math.floor(slot / LINE) * MH];
-  function flipping(g, x, y, size, few, turn2) {
+  function flipping(g, x, y, size, few, turn3) {
     g.save();
     g.translate(x, y);
-    g.scale(Math.max(0.05, Math.abs(Math.cos(turn2 * Math.PI))), 1);
-    if (turn2 >= 0.5) sheet(g, 0, 0, size, few, true);
+    g.scale(Math.max(0.05, Math.abs(Math.cos(turn3 * Math.PI))), 1);
+    if (turn3 >= 0.5) sheet(g, 0, 0, size, few, true);
     else {
       const [w, h] = [size * 0.74, size];
       g.fillStyle = "#8f1f3d";
@@ -30673,7 +30674,7 @@
           const m = ease(clamp(gather * 1.8 - 0.5 - s.luck * 0.3));
           const [mx, my] = mixed(s.slot);
           const since = open2.current.get(s.slot);
-          const turn2 = Math.max(1 - clamp(m * 2), since === void 0 ? 0 : clamp((life - since) / 260), show);
+          const turn3 = Math.max(1 - clamp(m * 2), since === void 0 ? 0 : clamp((life - since) / 260), show);
           if (since !== void 0 || cur.keep) {
             if (s.few) a2++;
             else b2++;
@@ -30682,7 +30683,7 @@
           const cols = 9;
           const px = (s.few ? W * 0.75 : W * 0.25) + (s.pile % cols - (cols - 1) / 2) * 0.5;
           const py = 8.7 - Math.floor(s.pile / cols) * 0.64;
-          flipping(g, lerp(lerp(x, mx, m), px, go), lerp(lerp(y, my, m), py, go) - Math.sin(go * Math.PI) * 0.7, lerp(lerp(0.24, 0.42, m), 0.5, go), s.few, turn2);
+          flipping(g, lerp(lerp(x, mx, m), px, go), lerp(lerp(y, my, m), py, go) - Math.sin(go * Math.PI) * 0.7, lerp(lerp(0.24, 0.42, m), 0.5, go), s.few, turn3);
         }
         g.restore();
         if (step2?.keep && t > 0.5 && t < 1) coin(g, (t - 0.5) * 2);
@@ -30988,21 +30989,21 @@
         if (named && t > 0.9) point(g, peak[0], peak[1], GOLD);
         return;
       }
-      const turn2 = Math.cos(Math.PI * (now2?.mirror ? e : 1));
+      const turn3 = Math.cos(Math.PI * (now2?.mirror ? e : 1));
       if (mirror === "side") {
-        curve(g, ROSE, turn2, 1);
+        curve(g, ROSE, turn3, 1);
         dot(g, peak[0], peak[1], GOLD);
-        if (turn2 > -1) dot(g, peak[0] * turn2, peak[1], ROSE);
+        if (turn3 > -1) dot(g, peak[0] * turn3, peak[1], ROSE);
         else point(g, -peak[0], peak[1], ROSE);
-        return Math.round(turn2 * 2);
+        return Math.round(turn3 * 2);
       }
-      curve(g, SKY, 1, turn2);
+      curve(g, SKY, 1, turn3);
       if (!now2?.slide) {
-        drop(g, peak[0], peak[1], peak[1] * turn2);
+        drop(g, peak[0], peak[1], peak[1] * turn3);
         point(g, peak[0], peak[1], GOLD);
-        if (turn2 > -1) dot(g, peak[0], peak[1] * turn2, SKY);
+        if (turn3 > -1) dot(g, peak[0], peak[1] * turn3, SKY);
         else point(g, peak[0], -peak[1], SKY);
-        return Math.round(turn2 * 2);
+        return Math.round(turn3 * 2);
       }
       if (!touched.current) at2.current = peak[0] - 3.2 * Math.sin(life / 1300) ** 2;
       const [x, y] = [at2.current, height(at2.current)];
@@ -31053,7 +31054,7 @@
       /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { className: "sc-poster", "data-tone": d.tone, "data-from": kind === "beat" ? beat % 4 : 3, children: [
         d.big && /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("div", { className: "sc-giant", children: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(FitTex, { tex: d.big, big: 150 }) }),
         /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("p", { className: "sc-shout", "data-alone": d.big ? 0 : 1, children: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Caption, { text: say }) }),
-        kind === "beat" && now2.ask && "options" in now2.ask && /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Options2, { options: now2.ask.options, answer: now2.ask.answer, tried, onTry, wait }),
+        kind === "beat" && now2.ask && "options" in now2.ask && /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(Options2, { options: now2.ask.options, answer: now2.ask.answer, why: now2.ask.why, tried, onTry, wait }),
         wait && !now2?.ask && /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("i", { className: "sc-think", style: { "--d": `${wait.from}ms`, "--w": `${wait.ms}ms` }, "aria-hidden": true })
       ] }, beat)
     ] });
@@ -31489,19 +31490,19 @@
   function pose([A3, B3, C3], [a, b, c], long, p) {
     const k = Math.min(2, Math.floor(p));
     const f = p - k;
-    const turn2 = ease(clamp(f / 0.62));
+    const turn3 = ease(clamp(f / 0.62));
     const slide = ease(clamp((f - 0.62) / 0.38));
-    const swept = [a, c, b].map((n, i2) => i2 < k ? n : i2 > k ? 0 : n * turn2);
+    const swept = [a, c, b].map((n, i2) => i2 < k ? n : i2 > k ? 0 : n * turn3);
     let deg2;
     let end;
     if (k === 0) {
-      deg2 = a * turn2;
+      deg2 = a * turn3;
       end = between(A3, step(C3, a, -long), slide);
     } else if (k === 1) {
-      deg2 = a + c * turn2;
+      deg2 = a + c * turn3;
       end = between(step(C3, deg2, -long), B3, slide);
     } else {
-      deg2 = a + c + b * turn2;
+      deg2 = a + c + b * turn3;
       end = between(B3, step(A3, 180, -long), slide);
     }
     return { end, deg: deg2, swept };
@@ -32895,14 +32896,14 @@
         labels.map((l, i2) => /* @__PURE__ */ (0, import_jsx_runtime25.jsx)("span", { className: "sc-tag", "data-tone": l.tone, style: { left: `${l.at[0] / W3 * 100}%`, top: `${l.at[1] / H2 * 100}%`, "--i": i2 }, children: /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(FitTex, { tex: l.tex, big: l.big ?? 30, loose: true }) }, `${l.tex}@${l.at}`)),
         eats && /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(Lugi, { pose: cur.eaten && cur.eaten > 4 ? "proud" : "joy", className: "sc-eater" })
       ] }) }),
-      now2?.ask && "options" in now2.ask ? /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(Options2, { options: now2.ask.options, answer: now2.ask.answer, tried, onTry, wait }, `ask${beat}`) : !done && /* @__PURE__ */ (0, import_jsx_runtime25.jsxs)("div", { className: "sc-bill", "data-on": now2?.math?.length ? 1 : 0, children: [
+      now2?.ask && "options" in now2.ask ? /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(Options2, { options: now2.ask.options, answer: now2.ask.answer, why: now2.ask.why, tried, onTry, wait }, `ask${beat}`) : !done && /* @__PURE__ */ (0, import_jsx_runtime25.jsxs)("div", { className: "sc-bill", "data-on": now2?.math?.length ? 1 : 0, children: [
         now2?.math?.map((m, i2) => /* @__PURE__ */ (0, import_jsx_runtime25.jsx)("div", { style: { "--i": i2 }, children: /* @__PURE__ */ (0, import_jsx_runtime25.jsx)(FitTex, { tex: m, big: 36 }) }, m)),
         wait && /* @__PURE__ */ (0, import_jsx_runtime25.jsx)("i", { className: "sc-think", style: { "--d": `${wait.from}ms`, "--w": `${wait.ms}ms` }, "aria-hidden": true })
       ] }, beat)
     ] });
   }
   var r = String.raw;
-  function slice(g, [x, y, a, q], half, turn2, part2 = "both") {
+  function slice(g, [x, y, a, q], half, turn3, part2 = "both") {
     g.save();
     g.translate(x, y);
     g.rotate(a);
@@ -32927,7 +32928,7 @@
     g.strokeStyle = "#e8a94c";
     if (half < Math.PI) g.stroke();
     g.clip();
-    g.rotate(-turn2);
+    g.rotate(-turn3);
     g.drawImage(pizza(), -q, -q, 2 * q, 2 * q);
     g.restore();
   }
@@ -32947,7 +32948,7 @@
     const half = Math.PI / n;
     const all = [];
     for (let i2 = 0; i2 < n; i2++) {
-      const turn2 = (2 * i2 + 1) * half;
+      const turn3 = (2 * i2 + 1) * half;
       const t2 = ease(clamp(raw * 1.55 - 0.55 * (i2 / n)));
       const to = lie(i2, n, !!cur.open);
       let at2 = to;
@@ -32958,7 +32959,7 @@
           const d = to[2] - from[2];
           at2 = between2(from, [to[0], to[1], from[2] + Math.atan2(Math.sin(d), Math.cos(d)), to[3]], t2);
         } else {
-          const whole = [MID2[0], MID2[1], turn2, R2];
+          const whole = [MID2[0], MID2[1], turn3, R2];
           const apart = lie(i2, n, false);
           at2 = raw < 0.24 ? between2(whole, apart, ease(raw / 0.24)) : between2(apart, to, ease(clamp((raw - 0.24) / 0.76 * 1.5 - 0.5 * (i2 / n))));
         }
@@ -33397,12 +33398,219 @@
     return /* @__PURE__ */ (0, import_jsx_runtime28.jsx)(Show, { p, tall: TALL14, grab, ink: true, cel: true, paint });
   }
 
-  // src/components/feed/scenes/index.tsx
+  // src/components/feed/scenes/Wheel.tsx
+  init_define_process_env();
+  var import_react32 = __toESM(require_react());
+  init_scenes();
+  init_kit();
+  init_Show();
   var import_jsx_runtime29 = __toESM(require_jsx_runtime());
-  var VIEW = { graph: Graph, cut: Cut, chat: Chat, paper: Paper, race: Race, flash: Flash, climb: Climb, pizza: Pizza, pencil: Pencil, crowd: Crowd, gates: Gates, film: Film, tennis: Tennis, rails: Rails, arc: Arc, hoop: Hoop, lineup: Lineup, touch: Touch, garden: Garden, layers: Layers, halfturn: Halfturn, bisect: Bisect };
+  var TALL15 = 9;
+  var MID3 = 4.35;
+  var GROUND = 8.6;
+  var BIG = { x: 5, r: 3.1 };
+  var SMALL = { x: 2.2, r: 1.72 };
+  var AXIS = 4.75;
+  var TURN = 4.5;
+  var CABINS = ["#ffd23d", "#8f7bff", "#6fd0ff", "#ff7f9f", "#7ff0c0", "#8f7bff", "#6fd0ff", "#ff7f9f"];
+  var rad3 = (deg2) => deg2 * Math.PI / 180;
+  var sin = (deg2) => Math.sin(rad3(deg2));
+  var restAt = (steps) => steps.reduce((a, d) => d.to !== void 0 ? d.to : d.second ? d.solved ? 180 - d.second : d.second : d.draw ? 360 : d.below ? 270 : d.again ? 720 : d.spin || d.both ? 150 : d.turns ? 510 : a, 0);
+  function Wheel(p) {
+    const steps = upTo(p.script, p.kind === "hook" ? -1 : Math.min(p.beat, p.script.beats.length - 1));
+    const now2 = p.kind === "beat" ? steps.at(-1) : void 0;
+    const had = (k) => steps.some((d) => d[k] !== void 0);
+    const second = steps.findLast((d) => d.second)?.second;
+    const level = second ?? steps.findLast((d) => d.level)?.level;
+    const turned = (0, import_react32.useRef)(30);
+    const touched = (0, import_react32.useRef)(false);
+    const last = (0, import_react32.useRef)(null);
+    const wheel = (0, import_react32.useRef)({ x: BIG.x, r: BIG.r });
+    const paint = (g, t, ms) => {
+      const grown = (k) => now2?.[k] !== void 0 ? ease(t) : had(k) ? 1 : 0;
+      const [from, to] = [restAt(steps.slice(0, -1)), restAt(steps)];
+      let a = p.kind === "beat" ? lerp(from, to, ease(t)) : to;
+      if (p.kind === "hook") a = ms / 22;
+      if (now2?.draw) a = t < 0.14 ? lerp(from, 0, ease(t / 0.14)) : 360 * (t - 0.14) / 0.86;
+      if (now2?.again) a = lerp(from, to, t);
+      if (now2?.below) a = lerp(180, 270, ease(t));
+      if (now2?.spin) {
+        if (!touched.current && p.wait) turned.current = lerp(30, 150, ease(clamp((ms - p.wait.from) / (p.wait.ms * 0.85))));
+        a = turned.current;
+      }
+      if (now2?.second) a = now2.solved ? lerp(now2.second, 180 - now2.second, ease(t)) : lerp(from % 360, now2.second, ease(t));
+      if (p.kind === "takeaway" && had("draw")) a = 720 + ms / 18;
+      const beside2 = now2?.draw ? ease(clamp(t / 0.14)) : had("draw") ? 1 : 0;
+      const [cx, r2] = [lerp(BIG.x, SMALL.x, beside2), lerp(BIG.r, SMALL.r, beside2)];
+      wheel.current = { x: cx, r: r2 };
+      const O2 = pt(cx, MID3);
+      const on3 = (deg2, q = r2) => pt(cx + q * Math.cos(rad3(deg2)), MID3 - q * Math.sin(rad3(deg2)));
+      const C3 = on3(a);
+      line(g, [O2, pt(cx - r2 * 0.55, lerp(GROUND, MID3 + r2 * 1.42, beside2))], "rgba(255,255,255,.35)", 0.16);
+      line(g, [O2, pt(cx + r2 * 0.55, lerp(GROUND, MID3 + r2 * 1.42, beside2))], "rgba(255,255,255,.35)", 0.16);
+      line(g, [pt(cx - r2 * 1.1, lerp(GROUND, MID3 + r2 * 1.42, beside2)), pt(cx + r2 * 1.1, lerp(GROUND, MID3 + r2 * 1.42, beside2))], "rgba(255,255,255,.35)", 0.12);
+      for (const q of [1, 0.9]) {
+        g.beginPath();
+        g.arc(cx, MID3, r2 * q, 0, 7);
+        g.strokeStyle = q === 1 ? "rgba(255,255,255,.9)" : "rgba(255,255,255,.3)";
+        g.lineWidth = q === 1 ? 0.1 : 0.06;
+        g.stroke();
+      }
+      for (let k = 0; k < 8; k++) line(g, [O2, on3(a + 45 * k)], "rgba(255,255,255,.2)", 0.05);
+      const alone = level !== void 0 || had("to");
+      for (let k = 7; k >= 0; k--) cabin(g, on3(a + 45 * k), r2 * (k ? 0.17 : beside2 ? 0.27 : 0.22), CABINS[k], k === 0, k && alone ? 0.35 : 1);
+      const middle = p.kind === "hook" ? 0 : had("axis") ? grown("axis") : 1;
+      if (middle) line(g, [pt(cx - r2 * 1.32 * middle, MID3), pt(beside2 ? AXIS + TURN * beside2 : cx + r2 * 1.32 * middle, MID3)], "rgba(255,255,255,.75)", 0.07, [0.18, 0.16]);
+      const lit = level === void 0 ? 0 : now2?.level !== void 0 || now2?.second ? ease(clamp(t * 2)) : 1;
+      if (lit) {
+        const y = MID3 - r2 * sin(level);
+        line(g, [pt(cx - r2 * 1.45 * lit, y), pt(cx + r2 * 1.45 * lit, y)], SKY, 0.1, [0.3, 0.18]);
+        if (!second) number(g, "0.5", cx - r2 * 1.32, y - 0.42, 0.6, SKY);
+      }
+      const measured2 = p.kind !== "hook" && !(p.kind === "takeaway" && had("draw"));
+      if (measured2 && middle === 1) {
+        line(g, [O2, C3], "rgba(255,255,255,.85)", 0.1);
+        if (beside2) line(g, [pt(C3.x, MID3), C3], GOLD, 0.16);
+      }
+      const reads = measured2 && middle === 1 && !beside2 && !second && !now2?.both && !now2?.turns && p.kind === "beat";
+      if (reads && Math.abs(sin(a)) > 0.12) {
+        const x = cx + r2 * 1.15;
+        line(g, [C3, pt(x, C3.y)], "rgba(255,210,61,.6)", 0.06, [0.14, 0.14]);
+        line(g, [pt(x, MID3), pt(x, C3.y)], GOLD, 0.16);
+        for (const y of [MID3, C3.y]) line(g, [pt(x - 0.16, y), pt(x + 0.16, y)], GOLD, 0.12);
+        number(g, minus(sin(a), 2).replace(/\.?0+$/, ""), x + 0.8, (C3.y + MID3) / 2, 0.56, GOLD);
+        if (now2?.to === 30 || now2?.axis) number(g, "1", (O2.x + C3.x) / 2 - 0.12, (O2.y + C3.y) / 2 - 0.42, 0.62);
+      }
+      if (measured2 && !beside2 && (had("to") || second) && a > 4) turn(g, O2, a, r2 * 0.2, `${Math.round(a % 360)}\xB0`);
+      const both = second ? now2?.solved ? ease(clamp(t * 2 - 1)) : steps.at(-1)?.solved ? 1 : 0 : now2?.both ? ease(t) : 0;
+      if (both) {
+        const small = second ?? 30;
+        const [A3, B3] = [on3(small), on3(180 - small)];
+        g.globalAlpha = both;
+        for (const q of [A3, B3]) {
+          line(g, [O2, q], GOLD, 0.1);
+          spot(g, q.x, q.y, GOLD, 0.2);
+        }
+        for (const [s, e] of [[0, small], [180 - small, 180]]) slice2(g, O2, s, e, r2 * 0.52);
+        for (const side of [-1, 1]) number(g, `${small}\xB0`, O2.x + side * r2 * 0.4, O2.y + 0.5, 0.62, GOLD);
+        g.globalAlpha = 1;
+      }
+      if (measured2 && middle === 1 && !both) spot(g, C3.x, C3.y, GOLD, now2?.spin ? 0.3 : 0.18);
+      if (beside2 === 1 || now2?.draw) graph(g, a, r2, beside2, C3, Boolean(now2?.below), p.kind === "takeaway");
+      return now2?.draw ? Math.floor(a / 90) : now2?.to !== void 0 || now2?.both ? Math.floor(t) : 0;
+    };
+    const grab = now2?.spin ? {
+      at: () => {
+        const { x, r: r2 } = wheel.current;
+        return { x: x + r2 * Math.cos(rad3(turned.current)), y: MID3 - r2 * Math.sin(rad3(turned.current)), r: 1.2 };
+      },
+      move: (x, y) => {
+        const deg2 = Math.atan2(MID3 - y, x - wheel.current.x) * 180 / Math.PI;
+        const by = (deg2 - (last.current ?? turned.current) + 540) % 360 - 180;
+        touched.current = true;
+        turned.current = clamp(turned.current + by, 0, 180);
+        last.current = turned.current;
+        if (Math.abs(turned.current - 150) < 3) {
+          turned.current = 150;
+          return true;
+        }
+      },
+      says: () => `${Math.round(turned.current)}\xB0`
+    } : null;
+    return /* @__PURE__ */ (0, import_jsx_runtime29.jsx)(Show, { p, tall: TALL15, grab, alive: p.kind === "hook", paint });
+  }
+  function cabin(g, at2, s, color, his, alpha) {
+    g.save();
+    g.globalAlpha = alpha;
+    g.fillStyle = color;
+    g.beginPath();
+    g.roundRect(at2.x - s, at2.y + s * 0.35, 2 * s, 1.7 * s, s * 0.45);
+    g.fill();
+    g.beginPath();
+    g.moveTo(at2.x - s * 0.75, at2.y + s * 0.4);
+    g.lineTo(at2.x, at2.y);
+    g.lineTo(at2.x + s * 0.75, at2.y + s * 0.4);
+    g.strokeStyle = color;
+    g.lineWidth = s * 0.16;
+    g.stroke();
+    g.fillStyle = "rgba(20,12,60,.82)";
+    g.beginPath();
+    g.roundRect(at2.x - s * 0.8, at2.y + s * 0.52, 1.6 * s, s * 0.95, s * 0.28);
+    g.fill();
+    const img = his ? picture("poses/peek") : null;
+    if (img) {
+      g.clip();
+      const w = s * 1.75;
+      g.drawImage(img, at2.x - w / 2, at2.y + s * 0.5, w, w * img.naturalHeight / img.naturalWidth);
+    }
+    g.restore();
+  }
+  function slice2(g, O2, from, to, r2, color = GOLD) {
+    g.beginPath();
+    g.moveTo(O2.x, O2.y);
+    g.arc(O2.x, O2.y, r2, -rad3(from), -rad3(to), true);
+    g.closePath();
+    g.save();
+    g.globalAlpha *= 0.4;
+    g.fillStyle = color;
+    g.fill();
+    g.restore();
+  }
+  function turn(g, O2, a, r2, text2) {
+    const deg2 = a % 360;
+    slice2(g, O2, 0, deg2, r2, SKY);
+    g.beginPath();
+    g.arc(O2.x, O2.y, r2, 0, -rad3(deg2), true);
+    g.strokeStyle = SKY;
+    g.lineWidth = 0.09;
+    g.stroke();
+    if (deg2 < 70) number(g, text2, O2.x + r2 * 1.9, O2.y + 0.5, 0.62, SKY);
+    else number(g, text2, O2.x + r2 * 1.85 * Math.cos(rad3(deg2 / 2)), O2.y - r2 * 1.85 * Math.sin(rad3(deg2 / 2)), 0.62, SKY);
+  }
+  function graph(g, a, r2, alpha, C3, below, rest) {
+    const off = Math.max(0, a - 360);
+    const at2 = (deg2) => [AXIS + (deg2 - off) / 360 * TURN, MID3 - r2 * sin(deg2)];
+    g.save();
+    g.globalAlpha = alpha;
+    line(g, [pt(AXIS, MID3 - r2 * 1.3), pt(AXIS, MID3 + r2 * 1.3)], "rgba(255,255,255,.75)", 0.07);
+    for (const [v, text2] of [[1, "1"], [-1, "\u22121"]]) {
+      line(g, [pt(AXIS - 0.1, MID3 - r2 * v), pt(AXIS + TURN, MID3 - r2 * v)], "rgba(255,255,255,.16)", 0.05);
+      number(g, text2, AXIS - 0.36, MID3 - r2 * v, 0.5);
+    }
+    if (below) {
+      g.fillStyle = "rgba(255,127,159,.16)";
+      g.fillRect(AXIS, MID3, TURN, r2 * 1.15);
+    }
+    const drawn = below ? Math.max(a, 360) : a;
+    for (let deg2 = 90; deg2 <= off + 360; deg2 += 90) {
+      const [x2] = at2(deg2);
+      if (x2 < AXIS + 0.2 || x2 > AXIS + TURN + 0.01) continue;
+      line(g, [pt(x2, MID3 - 0.11), pt(x2, MID3 + 0.11)], "rgba(255,255,255,.75)", 0.06);
+      if (deg2 % 180 === 0) number(g, `${deg2}\xB0`, x2, MID3 + r2 * 1.42, 0.5);
+    }
+    g.beginPath();
+    g.rect(AXIS - 0.04, 0, TURN + 0.1, TALL15);
+    g.clip();
+    const points = (from, to) => Array.from({ length: Math.max(2, Math.ceil((to - from) / 4) + 1) }, (_, i2) => at2(Math.min(to, from + i2 * 4)));
+    stroke(g, points(off, drawn), GOLD, 0.15);
+    if (below)
+      for (let k = Math.floor(off / 360); k * 360 < drawn; k++) {
+        const [s, e] = [Math.max(off, k * 360 + 180), Math.min(drawn, k * 360 + 360)];
+        if (e > s) stroke(g, points(s, e), ROSE, 0.17);
+      }
+    g.restore();
+    if (rest) return;
+    const [x, y] = at2(a);
+    line(g, [C3, pt(x, y)], "rgba(255,210,61,.75)", 0.06, [0.14, 0.14]);
+    spot(g, Math.min(x, W - 0.25), y, GOLD, 0.16);
+  }
+
+  // src/components/feed/scenes/index.tsx
+  var import_jsx_runtime30 = __toESM(require_jsx_runtime());
+  var VIEW = { graph: Graph, cut: Cut, chat: Chat, paper: Paper, race: Race, flash: Flash, climb: Climb, pizza: Pizza, pencil: Pencil, crowd: Crowd, gates: Gates, film: Film, tennis: Tennis, rails: Rails, arc: Arc, hoop: Hoop, lineup: Lineup, touch: Touch, garden: Garden, layers: Layers, halfturn: Halfturn, bisect: Bisect, wheel: Wheel };
   function Scene(props) {
     const View = VIEW[props.script.scene.kind];
-    return View ? /* @__PURE__ */ (0, import_jsx_runtime29.jsx)(View, { ...props }) : null;
+    return View ? /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(View, { ...props }) : null;
   }
 
   // src/components/feed/ClipStage.tsx
@@ -33410,7 +33618,7 @@
   init_seenLength();
   init_scenes();
   init_sfx();
-  var import_jsx_runtime30 = __toESM(require_jsx_runtime());
+  var import_jsx_runtime31 = __toESM(require_jsx_runtime());
   var HOOKS = [
     { file: "wonder", at: "center", sink: "27%" },
     { file: "search", at: "center", sink: "24%" },
@@ -33439,25 +33647,25 @@
     onAsk,
     onMove
   }) {
-    const segs = (0, import_react32.useMemo)(() => timeline(script2), [script2]);
+    const segs = (0, import_react33.useMemo)(() => timeline(script2), [script2]);
     const total = segs[segs.length - 1].to;
-    const clock2 = (0, import_react32.useRef)(0);
-    const bars = (0, import_react32.useRef)([]);
-    const [seg, setSeg] = (0, import_react32.useState)(0);
-    const [paused, setPaused] = (0, import_react32.useState)(false);
-    const [ended, setEnded] = (0, import_react32.useState)(false);
-    const [run, setRun] = (0, import_react32.useState)(0);
-    const [said, setSaid] = (0, import_react32.useState)("");
-    const [tried, setTried] = (0, import_react32.useState)(null);
-    const [holding, setHolding] = (0, import_react32.useState)(false);
-    const [hearts, setHearts] = (0, import_react32.useState)([]);
-    const sound = (0, import_react32.useSyncExternalStore)(subscribeSound, soundOn, () => false);
-    const drawers = (0, import_react32.useRef)(/* @__PURE__ */ new Set());
-    const drawn = (0, import_react32.useRef)(0);
-    (0, import_react32.useLayoutEffect)(() => {
+    const clock2 = (0, import_react33.useRef)(0);
+    const bars = (0, import_react33.useRef)([]);
+    const [seg, setSeg] = (0, import_react33.useState)(0);
+    const [paused, setPaused] = (0, import_react33.useState)(false);
+    const [ended, setEnded] = (0, import_react33.useState)(false);
+    const [run, setRun] = (0, import_react33.useState)(0);
+    const [said, setSaid] = (0, import_react33.useState)("");
+    const [tried, setTried] = (0, import_react33.useState)(null);
+    const [holding, setHolding] = (0, import_react33.useState)(false);
+    const [hearts, setHearts] = (0, import_react33.useState)([]);
+    const sound = (0, import_react33.useSyncExternalStore)(subscribeSound, soundOn, () => false);
+    const drawers = (0, import_react33.useRef)(/* @__PURE__ */ new Set());
+    const drawn = (0, import_react33.useRef)(0);
+    (0, import_react33.useLayoutEffect)(() => {
       drawn.current = seg;
     }, [seg]);
-    const paint = (0, import_react32.useCallback)(
+    const paint = (0, import_react33.useCallback)(
       (t) => {
         const at2 = segs.findLastIndex((s) => t >= s.from);
         if (at2 === drawn.current) drawers.current.forEach((f) => f(t - segs[at2].from));
@@ -33468,16 +33676,16 @@
       },
       [segs]
     );
-    const came = (0, import_react32.useRef)(0);
-    const began = (0, import_react32.useRef)(0);
-    (0, import_react32.useLayoutEffect)(() => {
+    const came = (0, import_react33.useRef)(0);
+    const began = (0, import_react33.useRef)(0);
+    (0, import_react33.useLayoutEffect)(() => {
       if (active) came.current = performance.now();
     }, [active]);
-    (0, import_react32.useLayoutEffect)(() => {
+    (0, import_react33.useLayoutEffect)(() => {
       began.current = performance.now();
     }, [active, seg, run]);
     const note = (action, more = {}) => onMove?.({ action, beat: segs[seg].kind === "takeaway" ? script2.beats.length : segs[seg].beat, ms: Math.round(performance.now() - began.current), at: Math.round(performance.now() - came.current), ...more });
-    const [wasActive, setWasActive] = (0, import_react32.useState)(active);
+    const [wasActive, setWasActive] = (0, import_react33.useState)(active);
     if (wasActive !== active) {
       setWasActive(active);
       if (active) {
@@ -33491,18 +33699,18 @@
         setRun((r2) => r2 + 1);
       }
     }
-    const seen2 = (0, import_react32.useRef)({ counted: /* @__PURE__ */ new Set(), ms: [] });
-    const watched = (0, import_react32.useRef)(onWatched);
-    (0, import_react32.useEffect)(() => {
+    const seen2 = (0, import_react33.useRef)({ counted: /* @__PURE__ */ new Set(), ms: [] });
+    const watched = (0, import_react33.useRef)(onWatched);
+    (0, import_react33.useEffect)(() => {
       watched.current = onWatched;
     });
-    (0, import_react32.useLayoutEffect)(() => {
+    (0, import_react33.useLayoutEffect)(() => {
       if (!active) return;
       seen2.current = { counted: /* @__PURE__ */ new Set(), ms: [] };
       clock2.current = 0;
       paint(0);
     }, [active, paint]);
-    (0, import_react32.useEffect)(() => {
+    (0, import_react33.useEffect)(() => {
       if (!active || suspended) return;
       const { counted, ms } = seen2.current;
       if (counted.has(seg)) return;
@@ -33521,15 +33729,15 @@
         ms[seg] = (ms[seg] ?? 0) + performance.now() - since;
       };
     }, [active, suspended, seg, segs, total]);
-    const stage = (0, import_react32.useRef)(null);
-    (0, import_react32.useEffect)(() => {
+    const stage = (0, import_react33.useRef)(null);
+    (0, import_react33.useEffect)(() => {
       if (!(paused || suspended) || !stage.current) return;
       const held2 = stage.current.getAnimations?.({ subtree: true }).filter((a) => a.playState === "running" && !("animationName" in a) && !("transitionProperty" in a)) ?? [];
       held2.forEach((a) => a.pause());
       return () => held2.forEach((a) => a.play());
     }, [paused, suspended]);
     const running = active && !paused && !ended && !suspended && !holding;
-    (0, import_react32.useEffect)(() => {
+    (0, import_react33.useEffect)(() => {
       if (!running) return;
       let raf = 0;
       let last = performance.now();
@@ -33581,11 +33789,11 @@
       note(paused ? "play" : "pause");
       setPaused(!paused);
     };
-    const hands = (0, import_react32.useRef)({ next, prev, toggle });
-    (0, import_react32.useEffect)(() => {
+    const hands = (0, import_react33.useRef)({ next, prev, toggle });
+    (0, import_react33.useEffect)(() => {
       hands.current = { next, prev, toggle };
     });
-    (0, import_react32.useEffect)(() => {
+    (0, import_react33.useEffect)(() => {
       if (!keys || !active || suspended) return;
       const onKey = (e) => {
         const el = e.target;
@@ -33598,12 +33806,12 @@
       window.addEventListener("keydown", onKey);
       return () => window.removeEventListener("keydown", onKey);
     }, [keys, active, suspended]);
-    const timers = (0, import_react32.useRef)(/* @__PURE__ */ new Set());
-    (0, import_react32.useEffect)(() => {
+    const timers = (0, import_react33.useRef)(/* @__PURE__ */ new Set());
+    (0, import_react33.useEffect)(() => {
       const all = timers.current;
       return () => all.forEach(clearTimeout);
     }, []);
-    const heartKey = (0, import_react32.useRef)(0);
+    const heartKey = (0, import_react33.useRef)(0);
     const love = (x, y) => {
       if (!onLove) return;
       const k = ++heartKey.current;
@@ -33616,9 +33824,9 @@
       haptic("light");
       if (!loved) onLove(true);
     };
-    const goOn = (0, import_react32.useRef)(() => {
+    const goOn = (0, import_react33.useRef)(() => {
     });
-    (0, import_react32.useEffect)(() => {
+    (0, import_react33.useEffect)(() => {
       goOn.current = () => {
         if (tried?.seg === seg && !ended) next(false);
       };
@@ -33636,7 +33844,7 @@
       }, 1300 + stay);
       timers.current.add(t);
     };
-    const frame = (0, import_react32.useCallback)(
+    const frame = (0, import_react33.useCallback)(
       (draw) => {
         const all = drawers.current;
         all.add(draw);
@@ -33645,15 +33853,15 @@
       },
       [segs]
     );
-    const down = (0, import_react32.useRef)(null);
-    const middle = (0, import_react32.useRef)({ at: -1e3, was: false });
+    const down = (0, import_react33.useRef)(null);
+    const middle = (0, import_react33.useRef)({ at: -1e3, was: false });
     const tap = (e) => {
       const d = down.current;
       down.current = null;
       if (!active || suspended) return;
-      if (d && (Math.hypot(e.clientX - d.x, e.clientY - d.y) > TAP_SLOP || e.timeStamp - d.at > TAP_MS)) return;
+      if (d && (d.far > TAP_SLOP || e.timeStamp - d.at > TAP_MS)) return;
       const box3 = e.currentTarget.getBoundingClientRect();
-      const where = e.detail === 0 ? 0.5 : (e.clientX - box3.left) / box3.width;
+      const where = e.detail === 0 ? 0.5 : ((d?.x ?? e.clientX) - box3.left) / box3.width;
       if (where < 1 / 3) return next();
       if (where > 2 / 3) return prev();
       if (onLove && e.timeStamp - middle.current.at < DOUBLE_MS) {
@@ -33666,33 +33874,36 @@
     };
     const cur = segs[seg];
     const beat = cur.kind === "beat" ? script2.beats[cur.beat] : null;
-    const seed = (0, import_react32.useMemo)(() => seedOf(id), [id]);
+    const seed = (0, import_react33.useMemo)(() => seedOf(id), [id]);
     const withFigure = Boolean(script2.svg && beat && !beat.noFigure);
-    const hasMath = (0, import_react32.useMemo)(() => script2.beats.some((b) => b.math?.length), [script2]);
-    (0, import_react32.useEffect)(() => {
+    const hasMath = (0, import_react33.useMemo)(() => script2.beats.some((b) => b.math?.length), [script2]);
+    (0, import_react33.useEffect)(() => {
       const poses = [...Object.values(script2.actors ?? {}).map((a) => a.pose), ...script2.beats.flatMap((b) => Object.values(b.poses ?? {}))];
       const his = script2.beats.flatMap((b) => b.voice ? ["wonder", "shy"] : [b.wait && !b.ask ? "wonder" : "", b.tone === "win" ? "joy" : ""]).filter(Boolean);
       for (const src of /* @__PURE__ */ new Set([...poses.flatMap(actorPictures), ...his.map(lugiSrc)])) new Image().src = src;
     }, [script2]);
     const actorOnPage = Boolean(script2.actors && withFigure);
-    const foxBelow = (0, import_react32.useMemo)(() => script2.beats.some((b) => !b.voice && (b.wait && !b.ask || b.tone === "win") && !(script2.actors && !b.noFigure)), [script2]);
+    const foxBelow = (0, import_react33.useMemo)(() => script2.beats.some((b) => !b.voice && (b.wait && !b.ask || b.tone === "win") && !(script2.actors && !b.noFigure)), [script2]);
     const lugi = cur.kind === "hook" ? HOOKS[seed % HOOKS.length] : cur.kind === "takeaway" ? { file: "praise", at: "center", sink: "4%" } : !beat || beat.voice || actorOnPage ? null : beat.wait && !beat.ask ? { file: "wonder", at: "left", sink: "13%" } : beat.tone === "win" ? { file: "joy", at: "left", jump: true, sink: "8%" } : null;
     const big = 56;
     const problem = cur.kind === "takeaway" ? null : problemAt(script2, cur.beat);
     const rise = beat && rises(script2, cur.beat) ? RISE_MS : 0;
     const wait = beat ? waitMs(beat) : 0;
     const scene = script2.scene;
-    const pops = !scene && beat?.ask && "options" in beat.ask ? beat.ask : null;
+    const pops = (!scene || scene.kind === "cut" || scene.kind === "race") && beat?.ask && "options" in beat.ask ? beat.ask : null;
     const popsAt = beat ? rise + readMs(beat.say) : 0;
-    return /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: `${active ? "fd-live" : ""} ${paused || suspended || holding ? "fd-paused" : ""}`, "data-light": isLight(scene) ? 1 : 0, "data-scene": scene?.kind, "data-skin": scene ? void 0 : `${look === "physics" ? "p" : ""}${skinOf(id)}`, style: { position: "absolute", inset: 0 }, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("div", { className: `${active ? "fd-live" : ""} ${paused || suspended || holding ? "fd-paused" : ""}`, "data-light": isLight(scene) ? 1 : 0, "data-scene": scene?.kind, "data-skin": scene ? void 0 : `${look === "physics" ? "p" : ""}${skinOf(id)}`, style: { position: "absolute", inset: 0 }, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)(
         "div",
         {
           ref: stage,
           className: "fd-stage fd-tap",
           style: { "--lx": `${12 + seed % 77}%`, "--ly": `${8 + (seed >> 5) % 20}%` },
           onPointerDown: (e) => {
-            down.current = { x: e.clientX, y: e.clientY, at: e.timeStamp };
+            down.current = { x: e.clientX, y: e.clientY, at: e.timeStamp, far: 0 };
+          },
+          onPointerUp: (e) => {
+            if (down.current) down.current.far = Math.hypot(e.clientX - down.current.x, e.clientY - down.current.y);
           },
           onPointerCancel: () => {
             down.current = null;
@@ -33704,64 +33915,64 @@
             else if (e.animationName === "fd-tick") play("tick");
           },
           children: [
-            !scene && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "fd-paper", "data-look": look }),
-            !scene && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "fd-mood", "data-mood": beat?.tone ?? "" }),
-            /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("p", { className: "sr-only", children: [script2.hook, ...script2.beats.map((b) => b.say), script2.takeaway].map(plainCaption).join(" ") }),
-            scene && /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)(import_jsx_runtime30.Fragment, { children: [
-              /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "sc-ground-full", "data-scene": scene.kind }),
-              /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "fd-col", children: /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Scene, { script: script2, kind: cur.kind, beat: cur.beat, live: active, frame, tried: tried?.seg === seg ? tried : null, onTry: answered, onHold: setHolding, onHand: (value, held2) => note("hands", { value, detail: { held: Math.round(held2) } }), wait: beat && wait ? { from: beatMs(beat, scene) - wait, ms: wait } : null }) })
+            !scene && /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("div", { className: "fd-paper", "data-look": look }),
+            !scene && /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("div", { className: "fd-mood", "data-mood": beat?.tone ?? "" }),
+            /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("p", { className: "sr-only", children: [script2.hook, ...script2.beats.map((b) => b.say), script2.takeaway].map(plainCaption).join(" ") }),
+            scene && /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)(import_jsx_runtime31.Fragment, { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("div", { className: "sc-ground-full", "data-scene": scene.kind }),
+              /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("div", { className: "fd-col", children: /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(Scene, { script: script2, kind: cur.kind, beat: cur.beat, live: active, frame, tried: tried?.seg === seg ? tried : null, onTry: answered, onHold: setHolding, onHand: (value, held2) => note("hands", { value, detail: { held: Math.round(held2) } }), wait: beat && wait ? { from: beatMs(beat, scene) - wait, ms: wait } : null }) })
             ] }),
-            !scene && /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "fd-col", "aria-hidden": true, children: [
-              problem && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Problem, { tex: problem.tex, big: problem.big, light: beat?.light, arcs: beat?.arcs, after: rise }, `problem-${run}-${problem.from}`),
-              cur.kind === "hook" && /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "fd-body fd-hook", "data-problem": problem ? 1 : 0, "data-alone": seed % 3 > 0 ? 0 : 1, children: [
-                why && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("p", { className: "fd-why", children: why }),
-                /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: script2.hookVoice ? "fd-bubble" : void 0, "data-tail": script2.hookVoice ? "down" : void 0, children: /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("p", { className: "fd-mark", children: /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Caption, { text: script2.hook }) }) })
+            !scene && /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("div", { className: "fd-col", "aria-hidden": true, children: [
+              problem && /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(Problem, { tex: problem.tex, big: problem.big, light: beat?.light, arcs: beat?.arcs, after: rise }, `problem-${run}-${problem.from}`),
+              cur.kind === "hook" && /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("div", { className: "fd-body fd-hook", "data-problem": problem ? 1 : 0, "data-alone": seed % 3 > 0 ? 0 : 1, children: [
+                why && /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("p", { className: "fd-why", children: why }),
+                /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("div", { className: script2.hookVoice ? "fd-bubble" : void 0, "data-tail": script2.hookVoice ? "down" : void 0, children: /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("p", { className: "fd-mark", children: /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(Caption, { text: script2.hook }) }) })
               ] }, run),
-              beat && /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "fd-body", "data-problem": problem ? problem.big ? "middle" : "top" : void 0, style: { "--rise": `${rise}ms` }, children: [
+              beat && /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("div", { className: "fd-body", "data-problem": problem ? problem.big ? "middle" : "top" : void 0, style: { "--rise": `${rise}ms` }, children: [
                 beat.voice ? (
                   // his words, with him beside them (under the drawing's actor the bubble points down at him instead)
-                  /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "fd-say fd-speech", children: [
-                    /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "fd-bubble fd-mark", "data-tail": actorOnPage ? "down" : "side", children: /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("p", { children: /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Caption, { text: beat.say }) }) }),
-                    !actorOnPage && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Lugi, { pose: beat.tone === "trap" ? "shy" : "wonder" })
+                  /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("div", { className: "fd-say fd-speech", children: [
+                    /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("div", { className: "fd-bubble fd-mark", "data-tail": actorOnPage ? "down" : "side", children: /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("p", { children: /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(Caption, { text: beat.say }) }) }),
+                    !actorOnPage && /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(Lugi, { pose: beat.tone === "trap" ? "shy" : "wonder" })
                   ] }, cur.beat)
-                ) : /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "fd-say", children: /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("p", { children: /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Caption, { text: beat.say }) }) }, cur.beat),
-                /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "fd-mid", "data-fig": withFigure ? 1 : 0, "data-fox": foxBelow ? 1 : 0, "data-pop": pops ? areLong(pops.options) ? 2 : 1 : 0, children: [
-                  script2.svg && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Figure, { script: script2, svg: script2.svg, beat: cur.beat, live: active, away: Boolean(beat.noFigure) }),
-                  (hasMath || !script2.svg) && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "fd-board", "data-fig": withFigure ? 1 : 0, children: boardAt(script2, cur.beat).slice(withFigure ? -2 : 0).map((l) => {
+                ) : /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("div", { className: "fd-say", children: /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("p", { children: /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(Caption, { text: beat.say }) }) }, cur.beat),
+                /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("div", { className: "fd-mid", "data-fig": withFigure ? 1 : 0, "data-fox": foxBelow ? 1 : 0, "data-pop": pops ? areLong(pops.options) ? 2 : 1 : 0, children: [
+                  script2.svg && /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(Figure, { script: script2, svg: script2.svg, beat: cur.beat, live: active, away: Boolean(beat.noFigure) }),
+                  (hasMath || !script2.svg) && /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("div", { className: "fd-board", "data-fig": withFigure ? 1 : 0, children: boardAt(script2, cur.beat).slice(withFigure ? -2 : 0).map((l) => {
                     const now2 = l.beat === cur.beat;
-                    return /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(BoardTex, { tex: l.tex, old: !now2, live: active, delay: now2 ? (rise + (beat.arcs?.length ?? 0) * ARC_MS + lineAt(beat, l.order)) / 1e3 : 0, join: now2 ? beat.fuse : void 0, big: withFigure ? big * 0.72 : big }, `${run}-${l.beat}-${l.order}`);
+                    return /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(BoardTex, { tex: l.tex, old: !now2, live: active, delay: now2 ? (rise + (beat.arcs?.length ?? 0) * ARC_MS + lineAt(beat, l.order)) / 1e3 : 0, join: now2 ? beat.fuse : void 0, big: withFigure ? big * 0.72 : big }, `${run}-${l.beat}-${l.order}`);
                   }) })
                 ] })
               ] }, run),
-              cur.kind === "takeaway" && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "fd-body fd-take", "data-alone": seed % 3 > 0 ? 0 : 1, children: /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("p", { className: "fd-mark", children: [
-                /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("span", { className: "fd-takelabel", children: "\u05DC\u05D6\u05DB\u05D5\u05E8" }),
-                /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Caption, { text: script2.takeaway })
+              cur.kind === "takeaway" && /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("div", { className: "fd-body fd-take", "data-alone": seed % 3 > 0 ? 0 : 1, children: /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("p", { className: "fd-mark", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("span", { className: "fd-takelabel", children: "\u05DC\u05D6\u05DB\u05D5\u05E8" }),
+                /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(Caption, { text: script2.takeaway })
               ] }) }, run),
-              beat && wait > 0 && !pops && /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "fd-ring", style: { "--d": `${rise + beatMs(beat) - wait}ms`, "--w": `${wait}ms` }, children: [
-                /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("svg", { viewBox: "0 0 80 80", children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("circle", { cx: "40", cy: "40", r: "34" }),
-                  /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("circle", { cx: "40", cy: "40", r: "34", pathLength: 100 })
+              beat && wait > 0 && !pops && /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("div", { className: "fd-ring", style: { "--d": `${rise + beatMs(beat) - wait}ms`, "--w": `${wait}ms` }, children: [
+                /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("svg", { viewBox: "0 0 80 80", children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("circle", { cx: "40", cy: "40", r: "34" }),
+                  /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("circle", { cx: "40", cy: "40", r: "34", pathLength: 100 })
                 ] }),
-                Array.from({ length: wait / 1e3 }, (_, k) => /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("b", { style: { "--n": k }, children: wait / 1e3 - k }, k))
+                Array.from({ length: wait / 1e3 }, (_, k) => /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("b", { style: { "--n": k }, children: wait / 1e3 - k }, k))
               ] }, `${run}-${cur.beat}`),
               lugi && (cur.kind === "beat" || seed % 3 > 0) && // some notebooks open and close without him, or he is wallpaper. Glad comes after the sentence was read
-              /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "fd-lugi", "data-at": lugi.at, "data-jump": lugi.jump ? 1 : 0, "data-small": withFigure ? 1 : 0, style: { "--sink": lugi.sink, "--read": lugi.jump && beat ? `${readMs(beat.say)}ms` : "0ms" }, children: /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Lugi, { pose: lugi.file, after: lugi.jump && beat ? readMs(beat.say) + 250 : 0 }) }, lugi.file)
+              /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("div", { className: "fd-lugi", "data-at": lugi.at, "data-jump": lugi.jump ? 1 : 0, "data-small": withFigure ? 1 : 0, style: { "--sink": lugi.sink, "--read": lugi.jump && beat ? `${readMs(beat.say)}ms` : "0ms" }, children: /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(Lugi, { pose: lugi.file, after: lugi.jump && beat ? readMs(beat.say) + 250 : 0 }) }, lugi.file)
             ] }),
-            pops && beat && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "fd-col fd-quizcol", children: /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "fd-quiz", "data-long": areLong(pops.options) ? 1 : 0, style: { "--pop": `${popsAt}ms` }, onAnimationStart: (e) => e.animationName === "fd-quiz" && active && !suspended && play("tick"), children: /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Options2, { options: pops.options, answer: pops.answer, why: pops.why, tried: tried?.seg === seg ? tried : null, onTry: answered, wait: { from: rise + beatMs(beat) - wait, ms: wait } }) }, `${run}-${cur.beat}`) }),
-            paused && !suspended && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("span", { className: "fd-playicon", "aria-hidden": true, children: /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Play, { className: "h-7 w-7", fill: "currentColor", strokeWidth: 0 }) }),
-            hearts.map((h) => /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("span", { className: "fd-heart", style: { left: h.x, top: h.y }, "aria-hidden": true, children: /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Heart, { fill: "currentColor", strokeWidth: 0 }) }, h.k))
+            pops && beat && /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("div", { className: "fd-col fd-quizcol", children: /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("div", { className: "fd-quiz", "data-long": areLong(pops.options) ? 1 : 0, style: { "--pop": `${popsAt}ms` }, onAnimationStart: (e) => e.animationName === "fd-quiz" && active && !suspended && play("tick"), children: /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(Options2, { options: pops.options, answer: pops.answer, why: pops.why, tried: tried?.seg === seg ? tried : null, onTry: answered, wait: { from: rise + beatMs(beat) - wait, ms: wait } }) }, `${run}-${cur.beat}`) }),
+            paused && !suspended && /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("span", { className: "fd-playicon", "aria-hidden": true, children: /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(Play, { className: "h-7 w-7", fill: "currentColor", strokeWidth: 0 }) }),
+            hearts.map((h) => /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("span", { className: "fd-heart", style: { left: h.x, top: h.y }, "aria-hidden": true, children: /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(Heart, { fill: "currentColor", strokeWidth: 0 }) }, h.k))
           ]
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "fd-col", style: { position: "absolute", inset: 0, pointerEvents: "none" }, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "fd-keys", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", onClick: prev, children: "\u05D4\u05E8\u05D2\u05E2 \u05D4\u05E7\u05D5\u05D3\u05DD" }),
-          !ended && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", onClick: toggle, children: paused ? "\u05DC\u05D4\u05DE\u05E9\u05D9\u05DA" : "\u05DC\u05D4\u05E9\u05D4\u05D5\u05EA" }),
-          /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", onClick: () => next(), children: "\u05D4\u05E8\u05D2\u05E2 \u05D4\u05D1\u05D0" })
+      /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("div", { className: "fd-col", style: { position: "absolute", inset: 0, pointerEvents: "none" }, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("div", { className: "fd-keys", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("button", { type: "button", onClick: prev, children: "\u05D4\u05E8\u05D2\u05E2 \u05D4\u05E7\u05D5\u05D3\u05DD" }),
+          !ended && /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("button", { type: "button", onClick: toggle, children: paused ? "\u05DC\u05D4\u05DE\u05E9\u05D9\u05DA" : "\u05DC\u05D4\u05E9\u05D4\u05D5\u05EA" }),
+          /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("button", { type: "button", onClick: () => next(), children: "\u05D4\u05E8\u05D2\u05E2 \u05D4\u05D1\u05D0" })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("p", { className: "sr-only", "aria-live": "polite", children: said }),
-        /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "fd-rail", children: [
-          onLove && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("p", { className: "sr-only", "aria-live": "polite", children: said }),
+        /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("div", { className: "fd-rail", children: [
+          onLove && /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(
             "button",
             {
               type: "button",
@@ -33772,13 +33983,13 @@
                 if (!loved) haptic("light");
                 onLove(!loved);
               },
-              children: /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Heart, { className: "h-[23px] w-[23px]", strokeWidth: 2.2, fill: loved ? "currentColor" : "none" })
+              children: /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(Heart, { className: "h-[23px] w-[23px]", strokeWidth: 2.2, fill: loved ? "currentColor" : "none" })
             }
           ),
-          onAsk && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", className: "fd-round fd-lugibtn", onClick: onAsk, "aria-label": "\u05DC\u05E9\u05D0\u05D5\u05DC \u05D0\u05EA \u05DC\u05D5\u05D2\u05D9 \u05E2\u05DC \u05D4\u05E7\u05DC\u05D9\u05E4", children: /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("img", { src: "/mascot/poses/peek.webp", alt: "" }) }),
-          onShare && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", className: "fd-round", onClick: onShare, "aria-label": "\u05DC\u05E9\u05EA\u05E3 \u05D0\u05EA \u05D4\u05E7\u05DC\u05D9\u05E4", children: /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Share2, { className: "h-[21px] w-[21px]", strokeWidth: 2.2 }) }),
-          onLess && !ended && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", className: "fd-round", onClick: onLess, "aria-label": "\u05DC\u05D0 \u05D1\u05E9\u05D1\u05D9\u05DC\u05D9, \u05E4\u05D7\u05D5\u05EA \u05DB\u05D0\u05DC\u05D4", children: /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(EyeOff, { className: "h-[21px] w-[21px]", strokeWidth: 2.2 }) }),
-          !ended && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(
+          onAsk && /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("button", { type: "button", className: "fd-round fd-lugibtn", onClick: onAsk, "aria-label": "\u05DC\u05E9\u05D0\u05D5\u05DC \u05D0\u05EA \u05DC\u05D5\u05D2\u05D9 \u05E2\u05DC \u05D4\u05E7\u05DC\u05D9\u05E4", children: /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("img", { src: "/mascot/poses/peek.webp", alt: "" }) }),
+          onShare && /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("button", { type: "button", className: "fd-round", onClick: onShare, "aria-label": "\u05DC\u05E9\u05EA\u05E3 \u05D0\u05EA \u05D4\u05E7\u05DC\u05D9\u05E4", children: /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(Share2, { className: "h-[21px] w-[21px]", strokeWidth: 2.2 }) }),
+          onLess && !ended && /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("button", { type: "button", className: "fd-round", onClick: onLess, "aria-label": "\u05DC\u05D0 \u05D1\u05E9\u05D1\u05D9\u05DC\u05D9, \u05E4\u05D7\u05D5\u05EA \u05DB\u05D0\u05DC\u05D4", children: /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(EyeOff, { className: "h-[21px] w-[21px]", strokeWidth: 2.2 }) }),
+          !ended && /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(
             "button",
             {
               type: "button",
@@ -33789,17 +34000,17 @@
                 setSound(!sound);
                 if (!sound) setTimeout(() => play("right"), 60);
               },
-              children: sound ? /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Volume2, { className: "h-[22px] w-[22px]", strokeWidth: 2.2 }) : /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(VolumeX, { className: "h-[22px] w-[22px]", strokeWidth: 2.2 })
+              children: sound ? /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(Volume2, { className: "h-[22px] w-[22px]", strokeWidth: 2.2 }) : /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(VolumeX, { className: "h-[22px] w-[22px]", strokeWidth: 2.2 })
             }
           ),
-          ended && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", className: "fd-round", onClick: replay, "aria-label": "\u05DC\u05D4\u05E4\u05E2\u05D9\u05DC \u05E9\u05D5\u05D1", children: /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(RotateCcw, { className: "h-[22px] w-[22px]", strokeWidth: 2.2 }) })
+          ended && /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("button", { type: "button", className: "fd-round", onClick: replay, "aria-label": "\u05DC\u05D4\u05E4\u05E2\u05D9\u05DC \u05E9\u05D5\u05D1", children: /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(RotateCcw, { className: "h-[22px] w-[22px]", strokeWidth: 2.2 }) })
         ] }),
-        ended && onNext && /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("button", { type: "button", className: "fd-next", onClick: onNext, children: [
+        ended && onNext && /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("button", { type: "button", className: "fd-next", onClick: onNext, children: [
           "\u05D4\u05DC\u05D0\u05D4",
-          /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(ChevronDown, { className: "h-5 w-5", strokeWidth: 2.6, "aria-hidden": true })
+          /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(ChevronDown, { className: "h-5 w-5", strokeWidth: 2.6, "aria-hidden": true })
         ] })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "fd-col fd-segs", "aria-hidden": true, children: /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { children: segs.map((s, i2) => /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("span", { children: /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("div", { className: "fd-col fd-segs", "aria-hidden": true, children: /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("div", { children: segs.map((s, i2) => /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("span", { children: /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(
         "i",
         {
           ref: (el) => {
@@ -33812,13 +34023,13 @@
 
   // src/components/feed/Feed.tsx
   init_define_process_env();
-  var import_react58 = __toESM(require_react());
+  var import_react59 = __toESM(require_react());
   var import_dynamic = __toESM(require_dynamic());
   init_scenes();
 
   // src/components/feed/ReelChat.tsx
   init_define_process_env();
-  var import_react36 = __toESM(require_react());
+  var import_react37 = __toESM(require_react());
   init_lucide_react();
   var import_helperChats = __toESM(require_helperChats());
 
@@ -33827,7 +34038,7 @@
   init_katex();
   init_katex_min();
   init_mathFormat();
-  var import_jsx_runtime31 = __toESM(require_jsx_runtime());
+  var import_jsx_runtime32 = __toESM(require_jsx_runtime());
   var TOKEN = /(\$\$[^$]+\$\$|\$[^$\n]+\$)/g;
   function render3(latex, displayMode) {
     try {
@@ -33839,11 +34050,11 @@
   function MathText({ children, className }) {
     const text2 = delimitMath(children ?? "");
     if (!text2) return null;
-    if (!text2.includes("$")) return /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("span", { className: `whitespace-pre-wrap ${className ?? ""}`, children: text2 });
+    if (!text2.includes("$")) return /* @__PURE__ */ (0, import_jsx_runtime32.jsx)("span", { className: `whitespace-pre-wrap ${className ?? ""}`, children: text2 });
     const parts = text2.split(TOKEN);
-    return /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("span", { className: `whitespace-pre-wrap ${className ?? ""}`, children: parts.map((p, i2) => {
+    return /* @__PURE__ */ (0, import_jsx_runtime32.jsx)("span", { className: `whitespace-pre-wrap ${className ?? ""}`, children: parts.map((p, i2) => {
       if (p.startsWith("$$") && p.endsWith("$$")) {
-        return /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(
+        return /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(
           "span",
           {
             dir: "ltr",
@@ -33858,7 +34069,7 @@
         );
       }
       if (p.startsWith("$") && p.endsWith("$") && p.length > 2) {
-        return /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(
+        return /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(
           "span",
           {
             dir: "ltr",
@@ -33873,18 +34084,18 @@
           i2
         );
       }
-      return /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("span", { children: p }, i2);
+      return /* @__PURE__ */ (0, import_jsx_runtime32.jsx)("span", { children: p }, i2);
     }) });
   }
 
   // src/components/learn/LugiPackCard.tsx
   init_define_process_env();
-  var import_react33 = __toESM(require_react());
+  var import_react34 = __toESM(require_react());
   var import_lugichat = __toESM(require_lugichat());
-  var import_jsx_runtime32 = __toESM(require_jsx_runtime());
+  var import_jsx_runtime33 = __toESM(require_jsx_runtime());
   function LugiPackCard({ pending, onBought }) {
-    const [busy, setBusy] = (0, import_react33.useState)(false);
-    const [err, setErr] = (0, import_react33.useState)("");
+    const [busy, setBusy] = (0, import_react34.useState)(false);
+    const [err, setErr] = (0, import_react34.useState)("");
     async function buy() {
       if (busy) return;
       setBusy(true);
@@ -33897,13 +34108,13 @@
       }
       onBought();
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime32.jsxs)("div", { className: "mt-3 rounded-xl border border-orange-200 bg-orange-50 p-3", role: "status", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime32.jsx)("p", { className: "text-[14px] font-bold text-slate-900", children: "\u05DE\u05DE\u05E9\u05D9\u05DB\u05D9\u05DD \u05E2\u05DD \u05DC\u05D5\u05D2\u05D9? \u{1F98A}" }),
-      /* @__PURE__ */ (0, import_jsx_runtime32.jsxs)("p", { className: "mt-0.5 text-[13px] text-slate-600", children: [
+    return /* @__PURE__ */ (0, import_jsx_runtime33.jsxs)("div", { className: "mt-3 rounded-xl border border-orange-200 bg-orange-50 p-3", role: "status", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("p", { className: "text-[14px] font-bold text-slate-900", children: "\u05DE\u05DE\u05E9\u05D9\u05DB\u05D9\u05DD \u05E2\u05DD \u05DC\u05D5\u05D2\u05D9? \u{1F98A}" }),
+      /* @__PURE__ */ (0, import_jsx_runtime33.jsxs)("p", { className: "mt-0.5 text-[13px] text-slate-600", children: [
         "\u05D7\u05D1\u05D9\u05DC\u05EA \u05DC\u05D5\u05D2\u05D9\u05E6\u05F3\u05D0\u05D8 \xB7 2 \u05DC\u05D5\u05D2\u05D9 \u05DE\u05D4\u05E6\u05E8\u05D9\u05DB\u05D4 \u05D4\u05D7\u05D5\u05D3\u05E9\u05D9\u05EA",
         pending ? ", \u05D5\u05D4\u05E9\u05D0\u05DC\u05D4 \u05E9\u05DC\u05DA \u05D9\u05D5\u05E6\u05D0\u05EA \u05DE\u05D9\u05D3." : "."
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime33.jsx)(
         "button",
         {
           type: "button",
@@ -33913,22 +34124,22 @@
           children: busy ? "\u05E8\u05D2\u05E2\u2026" : "\u05DC\u05E7\u05D7\u05EA \u05D7\u05D1\u05D9\u05DC\u05D4 \xB7 2 \u05DC\u05D5\u05D2\u05D9"
         }
       ),
-      err && /* @__PURE__ */ (0, import_jsx_runtime32.jsx)("p", { className: "mt-1.5 text-[12.5px] font-semibold text-rose-700", children: err })
+      err && /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("p", { className: "mt-1.5 text-[12.5px] font-semibold text-rose-700", children: err })
     ] });
   }
 
   // src/components/learn/ParentRequiredCard.tsx
   init_define_process_env();
-  var import_jsx_runtime33 = __toESM(require_jsx_runtime());
+  var import_jsx_runtime34 = __toESM(require_jsx_runtime());
   function ParentRequiredCard({ message, inviteText, onClose }) {
     const wa = `https://wa.me/?text=${encodeURIComponent(
       inviteText ?? "\u05D4\u05D9\u05D9! \u05DB\u05D3\u05D9 \u05E9\u05D0\u05D5\u05DB\u05DC \u05DC\u05D4\u05E9\u05EA\u05DE\u05E9 \u05D1\u05DC\u05D5\u05D2\u05D9\u05E6\u05F3\u05D0\u05D8 \u05E6\u05E8\u05D9\u05DA \u05E9\u05EA\u05EA\u05D7\u05D1\u05E8\u05D5 \u05DB\u05D4\u05D5\u05E8\u05D4 \u05D1\u05DC\u05D5\u05D2\u05D9\u05E4\u05D5\u05D3: https://lugipod.com"
     )}`;
-    return /* @__PURE__ */ (0, import_jsx_runtime33.jsxs)("div", { className: "rounded-2xl border border-indigo-200 bg-indigo-50 p-3 text-sm", dir: "rtl", role: "status", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("p", { className: "font-extrabold text-indigo-900", children: "\u05E2\u05D5\u05D3 \u05E6\u05E2\u05D3 \u05D0\u05D7\u05D3 \u05D5\u05D6\u05D4 \u05E0\u05E4\u05EA\u05D7 \u{1F98A}" }),
-      /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("p", { className: "mt-1 leading-relaxed text-indigo-900/90", children: message }),
-      /* @__PURE__ */ (0, import_jsx_runtime33.jsxs)("div", { className: "mt-2 flex gap-2", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime33.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)("div", { className: "rounded-2xl border border-indigo-200 bg-indigo-50 p-3 text-sm", dir: "rtl", role: "status", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("p", { className: "font-extrabold text-indigo-900", children: "\u05E2\u05D5\u05D3 \u05E6\u05E2\u05D3 \u05D0\u05D7\u05D3 \u05D5\u05D6\u05D4 \u05E0\u05E4\u05EA\u05D7 \u{1F98A}" }),
+      /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("p", { className: "mt-1 leading-relaxed text-indigo-900/90", children: message }),
+      /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)("div", { className: "mt-2 flex gap-2", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(
           "a",
           {
             href: wa,
@@ -33938,7 +34149,7 @@
             children: "\u{1F4AC} \u05E9\u05DC\u05D9\u05D7\u05D4 \u05DC\u05D4\u05D5\u05E8\u05D4 \u05D1\u05D5\u05D5\u05D0\u05D8\u05E1\u05D0\u05E4"
           }
         ),
-        onClose && /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("button", { type: "button", onClick: onClose, className: "rounded-xl border border-indigo-200 bg-white px-3 py-2 text-sm font-semibold text-indigo-900", children: "\u05D4\u05D1\u05E0\u05EA\u05D9" })
+        onClose && /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("button", { type: "button", onClick: onClose, className: "rounded-xl border border-indigo-200 bg-white px-3 py-2 text-sm font-semibold text-indigo-900", children: "\u05D4\u05D1\u05E0\u05EA\u05D9" })
       ] })
     ] });
   }
@@ -33950,7 +34161,7 @@
   init_define_process_env();
 
   // src/components/learn/solutionShared.ts
-  var import_react34 = __toESM(require_react());
+  var import_react35 = __toESM(require_react());
   var strings = (v) => Array.isArray(v) ? v.filter((x) => typeof x === "string" && x.trim().length > 0) : [];
   async function streamLugi(request, onDelta) {
     try {
@@ -34008,11 +34219,11 @@
   function visibleAnswer(s) {
     return s.replace(/⟦[^⟧]*⟧/g, "").replace(/⟦[^⟧]*$/, "").trimEnd();
   }
-  var GuidedContext = (0, import_react34.createContext)(null);
+  var GuidedContext = (0, import_react35.createContext)(null);
 
   // src/components/ui/useDismissable.ts
   init_define_process_env();
-  var import_react35 = __toESM(require_react());
+  var import_react36 = __toESM(require_react());
 
   // src/components/ui/scrollLock.ts
   init_define_process_env();
@@ -34043,12 +34254,12 @@
     /** Return focus to the trigger on close. */
     restoreFocus = true
   }) {
-    const restoreTo = (0, import_react35.useRef)(null);
-    const onCloseRef = (0, import_react35.useRef)(onClose);
-    (0, import_react35.useEffect)(() => {
+    const restoreTo = (0, import_react36.useRef)(null);
+    const onCloseRef = (0, import_react36.useRef)(onClose);
+    (0, import_react36.useEffect)(() => {
       onCloseRef.current = onClose;
     }, [onClose]);
-    (0, import_react35.useEffect)(() => {
+    (0, import_react36.useEffect)(() => {
       if (!open2) return;
       if (restoreFocus) restoreTo.current = document.activeElement;
       if (lockScroll) lockBodyScroll();
@@ -34057,7 +34268,7 @@
         if (restoreFocus) restoreTo.current?.focus?.({ preventScroll: true });
       };
     }, [open2, lockScroll, restoreFocus]);
-    (0, import_react35.useEffect)(() => {
+    (0, import_react36.useEffect)(() => {
       if (!open2 || !closeOnEscape) return;
       function onKey(e) {
         if (e.key !== "Escape") return;
@@ -34070,7 +34281,7 @@
   }
 
   // src/components/feed/ReelChat.tsx
-  var import_jsx_runtime34 = __toESM(require_jsx_runtime());
+  var import_jsx_runtime35 = __toESM(require_jsx_runtime());
   var OPENERS = ["\u05D0\u05E4\u05E9\u05E8 \u05E2\u05D5\u05D3 \u05D3\u05D5\u05D2\u05DE\u05D4?", "\u05DC\u05DE\u05D4 \u05D6\u05D4 \u05E2\u05D5\u05D1\u05D3?", "\u05D0\u05D9\u05DA \u05DE\u05D6\u05D4\u05D9\u05DD \u05D0\u05EA \u05D6\u05D4 \u05D1\u05E9\u05D0\u05DC\u05D4?"];
   var DRAG_CLOSE = 90;
   var keyOf = (clipId) => `feed.ask.${clipId}`;
@@ -34083,8 +34294,8 @@
     return { chatId: null, messages: [] };
   }
   function useAboveKeyboard(open2) {
-    const [box3, setBox] = (0, import_react36.useState)(null);
-    (0, import_react36.useEffect)(() => {
+    const [box3, setBox] = (0, import_react37.useState)(null);
+    (0, import_react37.useEffect)(() => {
       const vv = window.visualViewport;
       if (!open2 || !vv) return;
       const measure = () => setBox(window.innerHeight - vv.height > 120 ? { top: vv.offsetTop, height: vv.height } : null);
@@ -34099,30 +34310,30 @@
     return box3;
   }
   function ReelChat({ clipId, item, title, open: open2, onClose }) {
-    const [start] = (0, import_react36.useState)(() => kept(clipId));
-    const [messages, setMessages] = (0, import_react36.useState)(start.messages);
-    const [chatId, setChatId] = (0, import_react36.useState)(start.chatId);
-    const [draft, setDraft] = (0, import_react36.useState)("");
-    const [busy, setBusy] = (0, import_react36.useState)(false);
-    const [err, setErr] = (0, import_react36.useState)("");
-    const [parentGate, setParentGate] = (0, import_react36.useState)(null);
-    const [limitHit, setLimitHit] = (0, import_react36.useState)(false);
-    const [pendingQ, setPendingQ] = (0, import_react36.useState)(null);
-    const [pull, setPull] = (0, import_react36.useState)(0);
-    const chat = (0, import_react36.useRef)(start.chatId);
-    const list = (0, import_react36.useRef)(null);
-    const sheet2 = (0, import_react36.useRef)(null);
-    const from = (0, import_react36.useRef)(null);
+    const [start] = (0, import_react37.useState)(() => kept(clipId));
+    const [messages, setMessages] = (0, import_react37.useState)(start.messages);
+    const [chatId, setChatId] = (0, import_react37.useState)(start.chatId);
+    const [draft, setDraft] = (0, import_react37.useState)("");
+    const [busy, setBusy] = (0, import_react37.useState)(false);
+    const [err, setErr] = (0, import_react37.useState)("");
+    const [parentGate, setParentGate] = (0, import_react37.useState)(null);
+    const [limitHit, setLimitHit] = (0, import_react37.useState)(false);
+    const [pendingQ, setPendingQ] = (0, import_react37.useState)(null);
+    const [pull, setPull] = (0, import_react37.useState)(0);
+    const chat = (0, import_react37.useRef)(start.chatId);
+    const list = (0, import_react37.useRef)(null);
+    const sheet2 = (0, import_react37.useRef)(null);
+    const from = (0, import_react37.useRef)(null);
     const keyboard = useAboveKeyboard(open2);
     useDismissable({ open: open2, onClose });
-    (0, import_react36.useEffect)(() => {
+    (0, import_react37.useEffect)(() => {
       if (open2) sheet2.current?.focus({ preventScroll: true });
     }, [open2]);
-    (0, import_react36.useEffect)(() => {
+    (0, import_react37.useEffect)(() => {
       const el = list.current;
       if (el) el.scrollTop = el.scrollHeight;
     }, [messages, busy, limitHit, parentGate, keyboard, open2]);
-    const keep2 = (0, import_react36.useCallback)(
+    const keep2 = (0, import_react37.useCallback)(
       (thread) => {
         try {
           sessionStorage.setItem(keyOf(clipId), JSON.stringify({ chatId: chat.current, messages: thread }));
@@ -34199,30 +34410,30 @@
       onPointerCancel: release
     };
     const waiting2 = busy && messages[messages.length - 1]?.role !== "bot";
-    return /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)("div", { className: "fd-reel", hidden: !open2, "data-keyboard": keyboard ? 1 : 0, style: keyboard ? { top: keyboard.top, height: keyboard.height, bottom: "auto" } : void 0, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("div", { className: "fd-reel-back", onClick: onClose, "aria-hidden": true }),
-      /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)("div", { ref: sheet2, className: "fd-reel-sheet", role: "dialog", "aria-modal": "true", "aria-label": `\u05DC\u05E9\u05D0\u05D5\u05DC \u05D0\u05EA \u05DC\u05D5\u05D2\u05D9 \u05E2\u05DC \u05D4\u05E7\u05DC\u05D9\u05E4 ${title}`, tabIndex: -1, style: pull ? { transform: `translateY(${pull}px)` } : void 0, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)("header", { className: "fd-reel-head", ...drag, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("i", { className: "fd-reel-grip", "aria-hidden": true }),
-          /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)("div", { className: "fd-reel-row", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)("div", { className: "fd-reel-title", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("h2", { children: "\u05DC\u05E9\u05D0\u05D5\u05DC \u05D0\u05EA \u05DC\u05D5\u05D2\u05D9" }),
-              /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("p", { children: title })
+    return /* @__PURE__ */ (0, import_jsx_runtime35.jsxs)("div", { className: "fd-reel", hidden: !open2, "data-keyboard": keyboard ? 1 : 0, style: keyboard ? { top: keyboard.top, height: keyboard.height, bottom: "auto" } : void 0, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("div", { className: "fd-reel-back", onClick: onClose, "aria-hidden": true }),
+      /* @__PURE__ */ (0, import_jsx_runtime35.jsxs)("div", { ref: sheet2, className: "fd-reel-sheet", role: "dialog", "aria-modal": "true", "aria-label": `\u05DC\u05E9\u05D0\u05D5\u05DC \u05D0\u05EA \u05DC\u05D5\u05D2\u05D9 \u05E2\u05DC \u05D4\u05E7\u05DC\u05D9\u05E4 ${title}`, tabIndex: -1, style: pull ? { transform: `translateY(${pull}px)` } : void 0, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime35.jsxs)("header", { className: "fd-reel-head", ...drag, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("i", { className: "fd-reel-grip", "aria-hidden": true }),
+          /* @__PURE__ */ (0, import_jsx_runtime35.jsxs)("div", { className: "fd-reel-row", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime35.jsxs)("div", { className: "fd-reel-title", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("h2", { children: "\u05DC\u05E9\u05D0\u05D5\u05DC \u05D0\u05EA \u05DC\u05D5\u05D2\u05D9" }),
+              /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("p", { children: title })
             ] }),
-            chatId && !busy && /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("a", { className: "fd-reel-more", href: `/lugichat?chat=${chatId}`, onClick: toLugichat, children: "\u05DC\u05D4\u05DE\u05E9\u05D9\u05DA \u05D1\u05DC\u05D5\u05D2\u05D9\u05E6\u05F3\u05D0\u05D8" }),
-            /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("button", { type: "button", className: "fd-reel-x", onClick: onClose, "aria-label": "\u05E1\u05D2\u05D9\u05E8\u05D4", children: /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(X, { className: "h-5 w-5", strokeWidth: 2.4, "aria-hidden": true }) })
+            chatId && !busy && /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("a", { className: "fd-reel-more", href: `/lugichat?chat=${chatId}`, onClick: toLugichat, children: "\u05DC\u05D4\u05DE\u05E9\u05D9\u05DA \u05D1\u05DC\u05D5\u05D2\u05D9\u05E6\u05F3\u05D0\u05D8" }),
+            /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("button", { type: "button", className: "fd-reel-x", onClick: onClose, "aria-label": "\u05E1\u05D2\u05D9\u05E8\u05D4", children: /* @__PURE__ */ (0, import_jsx_runtime35.jsx)(X, { className: "h-5 w-5", strokeWidth: 2.4, "aria-hidden": true }) })
           ] })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)("div", { ref: list, className: "fd-reel-list", "aria-live": "polite", children: [
-          messages.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("div", { className: "fd-reel-open", children: OPENERS.map((q) => /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("button", { type: "button", onClick: () => void send(q), children: q }, q)) }),
-          messages.map((m, i2) => /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("div", { className: "fd-reel-msg", "data-role": m.role, children: /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(MathText, { children: m.body }) }, i2)),
-          waiting2 && /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)("div", { className: "fd-reel-msg fd-reel-wait", "data-role": "bot", role: "status", "aria-label": "\u05DC\u05D5\u05D2\u05D9 \u05DB\u05D5\u05EA\u05D1", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("i", {}),
-            /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("i", {}),
-            /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("i", {})
+        /* @__PURE__ */ (0, import_jsx_runtime35.jsxs)("div", { ref: list, className: "fd-reel-list", "aria-live": "polite", children: [
+          messages.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("div", { className: "fd-reel-open", children: OPENERS.map((q) => /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("button", { type: "button", onClick: () => void send(q), children: q }, q)) }),
+          messages.map((m, i2) => /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("div", { className: "fd-reel-msg", "data-role": m.role, children: /* @__PURE__ */ (0, import_jsx_runtime35.jsx)(MathText, { children: m.body }) }, i2)),
+          waiting2 && /* @__PURE__ */ (0, import_jsx_runtime35.jsxs)("div", { className: "fd-reel-msg fd-reel-wait", "data-role": "bot", role: "status", "aria-label": "\u05DC\u05D5\u05D2\u05D9 \u05DB\u05D5\u05EA\u05D1", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("i", {}),
+            /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("i", {}),
+            /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("i", {})
           ] }),
-          parentGate && /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(ParentRequiredCard, { message: parentGate.message, inviteText: parentGate.inviteText, onClose: () => setParentGate(null) }),
-          limitHit && /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(
+          parentGate && /* @__PURE__ */ (0, import_jsx_runtime35.jsx)(ParentRequiredCard, { message: parentGate.message, inviteText: parentGate.inviteText, onClose: () => setParentGate(null) }),
+          limitHit && /* @__PURE__ */ (0, import_jsx_runtime35.jsx)(
             LugiPackCard,
             {
               pending: Boolean(pendingQ),
@@ -34234,9 +34445,9 @@
               }
             }
           ),
-          err && /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("p", { className: "fd-reel-err", role: "alert", children: err })
+          err && /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("p", { className: "fd-reel-err", role: "alert", children: err })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)(
+        /* @__PURE__ */ (0, import_jsx_runtime35.jsxs)(
           "form",
           {
             className: "fd-reel-form",
@@ -34245,7 +34456,7 @@
               void send(draft);
             },
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime35.jsx)(
                 "textarea",
                 {
                   rows: 1,
@@ -34266,7 +34477,7 @@
                   }
                 }
               ),
-              /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("button", { type: "submit", disabled: busy || !draft.trim() || limitHit, "aria-label": "\u05E9\u05DC\u05D9\u05D7\u05D4", children: /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(SendHorizontal, { className: "h-5 w-5 -scale-x-100", strokeWidth: 2, "aria-hidden": true }) })
+              /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("button", { type: "submit", disabled: busy || !draft.trim() || limitHit, "aria-label": "\u05E9\u05DC\u05D9\u05D7\u05D4", children: /* @__PURE__ */ (0, import_jsx_runtime35.jsx)(SendHorizontal, { className: "h-5 w-5 -scale-x-100", strokeWidth: 2, "aria-hidden": true }) })
             ]
           }
         )
@@ -34277,45 +34488,45 @@
   // src/components/feed/Quiet.tsx
   init_define_process_env();
   init_Lugi();
-  var import_jsx_runtime35 = __toESM(require_jsx_runtime());
+  var import_jsx_runtime36 = __toESM(require_jsx_runtime());
   function Quiet({ pose: pose2, title, text: text2, live, action }) {
-    return /* @__PURE__ */ (0, import_jsx_runtime35.jsxs)("div", { className: `fd-stage ${live ? "fd-live" : ""}`, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("div", { className: "fd-paper" }),
-      /* @__PURE__ */ (0, import_jsx_runtime35.jsxs)("div", { className: "fd-col", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime35.jsxs)("div", { className: "fd-page", role: "status", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("h2", { children: title }),
-          /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("p", { className: "fd-lead", children: text2 }),
-          action && /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("button", { type: "button", className: "fd-on", onClick: action.run, children: action.label })
+    return /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("div", { className: `fd-stage ${live ? "fd-live" : ""}`, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("div", { className: "fd-paper" }),
+      /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("div", { className: "fd-col", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("div", { className: "fd-page", role: "status", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("h2", { children: title }),
+          /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("p", { className: "fd-lead", children: text2 }),
+          action && /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("button", { type: "button", className: "fd-on", onClick: action.run, children: action.label })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("div", { className: "fd-lugi", "data-at": "center", children: /* @__PURE__ */ (0, import_jsx_runtime35.jsx)(Lugi, { pose: pose2 }) })
+        /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("div", { className: "fd-lugi", "data-at": "center", children: /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(Lugi, { pose: pose2 }) })
       ] })
     ] });
   }
   function Loading({ live }) {
-    return /* @__PURE__ */ (0, import_jsx_runtime35.jsxs)("div", { className: `fd-stage ${live ? "fd-live" : ""}`, role: "status", "aria-label": "\u05D8\u05D5\u05E2\u05DF", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("div", { className: "fd-paper" }),
-      /* @__PURE__ */ (0, import_jsx_runtime35.jsxs)("div", { className: "fd-col", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime35.jsxs)("div", { className: "fd-dots", "aria-hidden": true, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("i", {}),
-          /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("i", {}),
-          /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("i", {})
+    return /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("div", { className: `fd-stage ${live ? "fd-live" : ""}`, role: "status", "aria-label": "\u05D8\u05D5\u05E2\u05DF", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("div", { className: "fd-paper" }),
+      /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("div", { className: "fd-col", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("div", { className: "fd-dots", "aria-hidden": true, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("i", {}),
+          /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("i", {}),
+          /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("i", {})
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("div", { className: "fd-lugi", "data-at": "center", style: { "--sink": "42%" }, children: /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("img", { src: "/mascot/poses/lean.webp", alt: "" }) })
+        /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("div", { className: "fd-lugi", "data-at": "center", style: { "--sink": "42%" }, children: /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("img", { src: "/mascot/poses/lean.webp", alt: "" }) })
       ] })
     ] });
   }
 
   // src/components/feed/SavedSheet.tsx
   init_define_process_env();
-  var import_react38 = __toESM(require_react());
+  var import_react39 = __toESM(require_react());
   init_lucide_react();
   init_clip();
   init_caption();
 
   // src/components/feed/SlideBoundary.tsx
   init_define_process_env();
-  var import_react37 = __toESM(require_react());
-  var SlideBoundary = class extends import_react37.Component {
+  var import_react38 = __toESM(require_react());
+  var SlideBoundary = class extends import_react38.Component {
     constructor() {
       super(...arguments);
       this.state = { broken: false };
@@ -34334,14 +34545,14 @@
 
   // src/components/feed/SavedSheet.tsx
   init_net();
-  var import_jsx_runtime36 = __toESM(require_jsx_runtime());
+  var import_jsx_runtime37 = __toESM(require_jsx_runtime());
   function SavedSheet({ suspended, onShare, onClose }) {
-    const [rows, setRows] = (0, import_react38.useState)(null);
-    const [failed, setFailed] = (0, import_react38.useState)(false);
-    const [open2, setOpen] = (0, import_react38.useState)(null);
-    const stop = (0, import_react38.useRef)(null);
-    const loading = (0, import_react38.useRef)(false);
-    const load2 = (0, import_react38.useCallback)(async () => {
+    const [rows, setRows] = (0, import_react39.useState)(null);
+    const [failed, setFailed] = (0, import_react39.useState)(false);
+    const [open2, setOpen] = (0, import_react39.useState)(null);
+    const stop = (0, import_react39.useRef)(null);
+    const loading = (0, import_react39.useRef)(false);
+    const load2 = (0, import_react39.useCallback)(async () => {
       const signal = stop.current?.signal;
       if (loading.current) return;
       loading.current = true;
@@ -34357,14 +34568,14 @@
         loading.current = false;
       }
     }, []);
-    (0, import_react38.useEffect)(() => {
+    (0, import_react39.useEffect)(() => {
       const c = new AbortController();
       stop.current = c;
       loading.current = false;
       queueMicrotask(() => void load2());
       return () => c.abort();
     }, [load2]);
-    const wanted = (0, import_react38.useRef)("");
+    const wanted = (0, import_react39.useRef)("");
     const show = async (row) => {
       wanted.current = row.clipId;
       setOpen({ row, script: null, failed: false });
@@ -34386,11 +34597,11 @@
       if (!res?.json) return set(!on3);
       setRows((r2) => r2 ? on3 ? r2.some((x) => x.clipId === opened.row.clipId) ? r2 : [opened.row, ...r2] : r2.filter((x) => x.clipId !== opened.row.clipId) : r2);
     };
-    const back = (0, import_react38.useCallback)(() => {
+    const back = (0, import_react39.useCallback)(() => {
       wanted.current = "";
       setOpen(null);
     }, []);
-    (0, import_react38.useEffect)(() => {
+    (0, import_react39.useEffect)(() => {
       const onKey = (e) => {
         if (e.key !== "Escape") return;
         if (open2) back();
@@ -34406,89 +34617,89 @@
         window.removeEventListener("online", online);
       };
     }, [open2, back, onClose, failed, load2]);
-    return /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)(import_jsx_runtime36.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("div", { className: "fd-sheet", role: "dialog", "aria-modal": "true", "aria-label": "\u05E7\u05DC\u05D9\u05E4\u05D9\u05DD \u05E9\u05DE\u05D5\u05E8\u05D9\u05DD", inert: Boolean(open2), children: [
-        /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("div", { className: "fd-paper" }),
-        /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("div", { className: "fd-col", children: /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("div", { className: "fd-page !pt-[calc(env(safe-area-inset-top,0px)+30px)]", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("h2", { children: "\u05E9\u05DE\u05D5\u05E8\u05D9\u05DD" }),
-          rows?.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("p", { className: "fd-lead", children: "\u05E2\u05D5\u05D3 \u05D0\u05D9\u05DF \u05DB\u05D0\u05DF \u05E7\u05DC\u05D9\u05E4\u05D9\u05DD. \u05DC\u05D1 \u05E2\u05DC \u05E7\u05DC\u05D9\u05E4, \u05D0\u05D5 \u05E9\u05EA\u05D9 \u05E0\u05D2\u05D9\u05E2\u05D5\u05EA \u05D1\u05D0\u05DE\u05E6\u05E2, \u05D5\u05D4\u05D5\u05D0 \u05E0\u05E9\u05DE\u05E8 \u05DB\u05D0\u05DF." }),
-          failed && !rows && /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)(import_jsx_runtime36.Fragment, { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("p", { className: "fd-lead", role: "alert", children: "\u05D4\u05E8\u05E9\u05D9\u05DE\u05D4 \u05DC\u05D0 \u05E0\u05D8\u05E2\u05E0\u05D4." }),
-            /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("button", { type: "button", className: "fd-on shrink-0", onClick: () => void load2(), children: "\u05DC\u05E0\u05E1\u05D5\u05EA \u05E9\u05D5\u05D1" })
+    return /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)(import_jsx_runtime37.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("div", { className: "fd-sheet", role: "dialog", "aria-modal": "true", "aria-label": "\u05E7\u05DC\u05D9\u05E4\u05D9\u05DD \u05E9\u05DE\u05D5\u05E8\u05D9\u05DD", inert: Boolean(open2), children: [
+        /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("div", { className: "fd-paper" }),
+        /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("div", { className: "fd-col", children: /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("div", { className: "fd-page !pt-[calc(env(safe-area-inset-top,0px)+30px)]", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("h2", { children: "\u05E9\u05DE\u05D5\u05E8\u05D9\u05DD" }),
+          rows?.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("p", { className: "fd-lead", children: "\u05E2\u05D5\u05D3 \u05D0\u05D9\u05DF \u05DB\u05D0\u05DF \u05E7\u05DC\u05D9\u05E4\u05D9\u05DD. \u05DC\u05D1 \u05E2\u05DC \u05E7\u05DC\u05D9\u05E4, \u05D0\u05D5 \u05E9\u05EA\u05D9 \u05E0\u05D2\u05D9\u05E2\u05D5\u05EA \u05D1\u05D0\u05DE\u05E6\u05E2, \u05D5\u05D4\u05D5\u05D0 \u05E0\u05E9\u05DE\u05E8 \u05DB\u05D0\u05DF." }),
+          failed && !rows && /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)(import_jsx_runtime37.Fragment, { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("p", { className: "fd-lead", role: "alert", children: "\u05D4\u05E8\u05E9\u05D9\u05DE\u05D4 \u05DC\u05D0 \u05E0\u05D8\u05E2\u05E0\u05D4." }),
+            /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("button", { type: "button", className: "fd-on shrink-0", onClick: () => void load2(), children: "\u05DC\u05E0\u05E1\u05D5\u05EA \u05E9\u05D5\u05D1" })
           ] }),
-          !rows && !failed && /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("div", { className: "fd-dots", role: "status", "aria-label": "\u05D8\u05D5\u05E2\u05DF", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("i", {}),
-            /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("i", {}),
-            /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("i", {})
+          !rows && !failed && /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("div", { className: "fd-dots", role: "status", "aria-label": "\u05D8\u05D5\u05E2\u05DF", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("i", {}),
+            /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("i", {}),
+            /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("i", {})
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("div", { className: "fd-saved", children: rows?.map((r2) => /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("button", { type: "button", onClick: () => void show(r2), children: [
-            /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("span", { className: "min-w-0 flex-1", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("b", { children: plainCaption(r2.title) }),
-              r2.topic && /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("small", { children: r2.topic })
+          /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("div", { className: "fd-saved", children: rows?.map((r2) => /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("button", { type: "button", onClick: () => void show(r2), children: [
+            /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("span", { className: "min-w-0 flex-1", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("b", { children: plainCaption(r2.title) }),
+              r2.topic && /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("small", { children: r2.topic })
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(ChevronLeft, { className: "h-5 w-5 shrink-0 opacity-60", strokeWidth: 2.4, "aria-hidden": true })
+            /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(ChevronLeft, { className: "h-5 w-5 shrink-0 opacity-60", strokeWidth: 2.4, "aria-hidden": true })
           ] }, r2.clipId)) }),
-          /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("button", { type: "button", className: "fd-link", onClick: onClose, children: "\u05E1\u05D2\u05D9\u05E8\u05D4" })
+          /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("button", { type: "button", className: "fd-link", onClick: onClose, children: "\u05E1\u05D2\u05D9\u05E8\u05D4" })
         ] }) })
       ] }),
-      open2 && /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("div", { className: "fd-over", role: "dialog", "aria-modal": "true", "aria-label": plainCaption(open2.row.title), children: [
-        open2.script ? /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(SlideBoundary, { item: open2.row.clipId, onFail: back, children: /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(ClipStage, { id: open2.row.clipId, script: open2.script, look: open2.row.look === "physics" ? "physics" : "math", active: true, suspended, keys: true, loved: open2.loved, onLove: open2.item ? (on3) => void love(open2, on3) : void 0, onShare: () => onShare(open2.row.clipId, open2.row.title) }) }, open2.row.clipId) : /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("div", { className: "fd-stage", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("div", { className: "fd-paper" }),
-          /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("div", { className: "fd-col", children: /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("div", { className: "fd-page !justify-center text-center", children: open2.failed ? /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)(import_jsx_runtime36.Fragment, { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("p", { className: "fd-lead", role: "alert", children: "\u05D4\u05E7\u05DC\u05D9\u05E4 \u05DC\u05D0 \u05E0\u05D8\u05E2\u05DF." }),
-            /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("button", { type: "button", className: "fd-on", onClick: () => void show(open2.row), children: "\u05DC\u05E0\u05E1\u05D5\u05EA \u05E9\u05D5\u05D1" })
-          ] }) : /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("div", { className: "fd-dots", role: "status", "aria-label": "\u05D8\u05D5\u05E2\u05DF", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("i", {}),
-            /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("i", {}),
-            /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("i", {})
+      open2 && /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("div", { className: "fd-over", role: "dialog", "aria-modal": "true", "aria-label": plainCaption(open2.row.title), children: [
+        open2.script ? /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(SlideBoundary, { item: open2.row.clipId, onFail: back, children: /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(ClipStage, { id: open2.row.clipId, script: open2.script, look: open2.row.look === "physics" ? "physics" : "math", active: true, suspended, keys: true, loved: open2.loved, onLove: open2.item ? (on3) => void love(open2, on3) : void 0, onShare: () => onShare(open2.row.clipId, open2.row.title) }) }, open2.row.clipId) : /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("div", { className: "fd-stage", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("div", { className: "fd-paper" }),
+          /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("div", { className: "fd-col", children: /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("div", { className: "fd-page !justify-center text-center", children: open2.failed ? /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)(import_jsx_runtime37.Fragment, { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("p", { className: "fd-lead", role: "alert", children: "\u05D4\u05E7\u05DC\u05D9\u05E4 \u05DC\u05D0 \u05E0\u05D8\u05E2\u05DF." }),
+            /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("button", { type: "button", className: "fd-on", onClick: () => void show(open2.row), children: "\u05DC\u05E0\u05E1\u05D5\u05EA \u05E9\u05D5\u05D1" })
+          ] }) : /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("div", { className: "fd-dots", role: "status", "aria-label": "\u05D8\u05D5\u05E2\u05DF", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("i", {}),
+            /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("i", {}),
+            /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("i", {})
           ] }) }) })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("button", { type: "button", className: "fd-round fd-close", onClick: back, "aria-label": "\u05E1\u05D2\u05D9\u05E8\u05EA \u05D4\u05E7\u05DC\u05D9\u05E4", children: /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(X, { className: "h-[22px] w-[22px]", strokeWidth: 2.4 }) })
+        /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("button", { type: "button", className: "fd-round fd-close", onClick: back, "aria-label": "\u05E1\u05D2\u05D9\u05E8\u05EA \u05D4\u05E7\u05DC\u05D9\u05E4", children: /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(X, { className: "h-[22px] w-[22px]", strokeWidth: 2.4 }) })
       ] })
     ] });
   }
 
   // src/components/feed/TopicSheet.tsx
   init_define_process_env();
-  var import_react39 = __toESM(require_react());
+  var import_react40 = __toESM(require_react());
   init_lucide_react();
-  var import_jsx_runtime37 = __toESM(require_jsx_runtime());
+  var import_jsx_runtime38 = __toESM(require_jsx_runtime());
   function TopicSheet({ topics, onSave, onClose, onSaved, onChallenge, onRetry }) {
-    const [picked, setPicked] = (0, import_react39.useState)(null);
-    const [state, setState] = (0, import_react39.useState)("idle");
+    const [picked, setPicked] = (0, import_react40.useState)(null);
+    const [state, setState] = (0, import_react40.useState)("idle");
     const chosen = picked ?? new Set(topics?.chosen ?? []);
     const toggle = (id) => {
       const n = new Set(chosen);
       if (!n.delete(id)) n.add(id);
       setPicked(n);
     };
-    return /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("div", { className: "fd-sheet", role: "dialog", "aria-modal": "true", "aria-label": "\u05DE\u05D4 \u05DC\u05D5\u05DE\u05D3\u05D9\u05DD \u05E2\u05DB\u05E9\u05D9\u05D5?", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("div", { className: "fd-paper" }),
-      /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("div", { className: "fd-col", children: /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("div", { className: "fd-page !pt-[calc(env(safe-area-inset-top,0px)+30px)]", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("h2", { children: "\u05DE\u05D4 \u05DC\u05D5\u05DE\u05D3\u05D9\u05DD \u05E2\u05DB\u05E9\u05D9\u05D5?" }),
-        /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("p", { className: "fd-lead", children: "\u05D4\u05E7\u05DC\u05D9\u05E4\u05D9\u05DD \u05D5\u05D4\u05E9\u05D0\u05DC\u05D5\u05EA \u05D9\u05D4\u05D9\u05D5 \u05D1\u05E2\u05D9\u05E7\u05E8 \u05DE\u05D4\u05E0\u05D5\u05E9\u05D0\u05D9\u05DD \u05E9\u05EA\u05D1\u05D7\u05E8\u05D5." }),
-        /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("div", { className: "flex shrink-0 gap-2", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("button", { type: "button", className: "fd-shelf", onClick: onSaved, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(Heart, { className: "h-[18px] w-[18px]", fill: "currentColor", strokeWidth: 0, "aria-hidden": true }),
+    return /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)("div", { className: "fd-sheet", role: "dialog", "aria-modal": "true", "aria-label": "\u05DE\u05D4 \u05DC\u05D5\u05DE\u05D3\u05D9\u05DD \u05E2\u05DB\u05E9\u05D9\u05D5?", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("div", { className: "fd-paper" }),
+      /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("div", { className: "fd-col", children: /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)("div", { className: "fd-page !pt-[calc(env(safe-area-inset-top,0px)+30px)]", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("h2", { children: "\u05DE\u05D4 \u05DC\u05D5\u05DE\u05D3\u05D9\u05DD \u05E2\u05DB\u05E9\u05D9\u05D5?" }),
+        /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("p", { className: "fd-lead", children: "\u05D4\u05E7\u05DC\u05D9\u05E4\u05D9\u05DD \u05D5\u05D4\u05E9\u05D0\u05DC\u05D5\u05EA \u05D9\u05D4\u05D9\u05D5 \u05D1\u05E2\u05D9\u05E7\u05E8 \u05DE\u05D4\u05E0\u05D5\u05E9\u05D0\u05D9\u05DD \u05E9\u05EA\u05D1\u05D7\u05E8\u05D5." }),
+        /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)("div", { className: "flex shrink-0 gap-2", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)("button", { type: "button", className: "fd-shelf", onClick: onSaved, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime38.jsx)(Heart, { className: "h-[18px] w-[18px]", fill: "currentColor", strokeWidth: 0, "aria-hidden": true }),
             "\u05E9\u05DE\u05D5\u05E8\u05D9\u05DD"
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("button", { type: "button", className: "fd-shelf", onClick: onChallenge, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(Swords, { className: "h-[18px] w-[18px] !text-[#ffc53d]", strokeWidth: 2.4, "aria-hidden": true }),
+          /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)("button", { type: "button", className: "fd-shelf", onClick: onChallenge, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime38.jsx)(Swords, { className: "h-[18px] w-[18px] !text-[#ffc53d]", strokeWidth: 2.4, "aria-hidden": true }),
             "\u05D0\u05EA\u05D2\u05E8 5"
           ] })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("div", { className: "fd-topics", children: [
-          topics?.groups.map((g) => /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("div", { children: [
-            topics.groups.length > 1 && /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("h4", { className: "w-full", children: g.subject }),
-            g.topics.map((t) => /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("button", { type: "button", className: "fd-topic", "aria-pressed": chosen.has(t.id), onClick: () => toggle(t.id), children: t.name }, t.id))
+        /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)("div", { className: "fd-topics", children: [
+          topics?.groups.map((g) => /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)("div", { children: [
+            topics.groups.length > 1 && /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("h4", { className: "w-full", children: g.subject }),
+            g.topics.map((t) => /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("button", { type: "button", className: "fd-topic", "aria-pressed": chosen.has(t.id), onClick: () => toggle(t.id), children: t.name }, t.id))
           ] }, g.subject)),
-          !topics && /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("div", { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("p", { className: "text-[15.5px] font-bold text-[#d5d3f6]", children: "\u05D4\u05E0\u05D5\u05E9\u05D0\u05D9\u05DD \u05DC\u05D0 \u05E0\u05D8\u05E2\u05E0\u05D5." }),
-            /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("button", { type: "button", className: "fd-more !mt-0", onClick: onRetry, children: "\u05DC\u05E0\u05E1\u05D5\u05EA \u05E9\u05D5\u05D1" })
+          !topics && /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)("div", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("p", { className: "text-[15.5px] font-bold text-[#d5d3f6]", children: "\u05D4\u05E0\u05D5\u05E9\u05D0\u05D9\u05DD \u05DC\u05D0 \u05E0\u05D8\u05E2\u05E0\u05D5." }),
+            /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("button", { type: "button", className: "fd-more !mt-0", onClick: onRetry, children: "\u05DC\u05E0\u05E1\u05D5\u05EA \u05E9\u05D5\u05D1" })
           ] })
         ] }),
-        state === "failed" && /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("p", { role: "alert", className: "text-center text-[15px] font-bold text-[#ff8fa0]", children: "\u05DC\u05D0 \u05E0\u05E9\u05DE\u05E8. \u05D0\u05E4\u05E9\u05E8 \u05DC\u05DC\u05D7\u05D5\u05E5 \u05E9\u05D5\u05D1." }),
-        topics && /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
+        state === "failed" && /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("p", { role: "alert", className: "text-center text-[15px] font-bold text-[#ff8fa0]", children: "\u05DC\u05D0 \u05E0\u05E9\u05DE\u05E8. \u05D0\u05E4\u05E9\u05E8 \u05DC\u05DC\u05D7\u05D5\u05E5 \u05E9\u05D5\u05D1." }),
+        topics && /* @__PURE__ */ (0, import_jsx_runtime38.jsx)(
           "button",
           {
             type: "button",
@@ -34501,7 +34712,7 @@
             children: state === "saving" ? "\u05E8\u05D2\u05E2\u2026" : chosen.size === 0 ? "\u05D1\u05E9\u05D1\u05D9\u05DC\u05DA, \u05E7\u05E6\u05EA \u05DE\u05D4\u05DB\u05D5\u05DC" : chosen.size === 1 ? "\u05DC\u05D4\u05EA\u05D7\u05D9\u05DC \u05E2\u05DD \u05D4\u05E0\u05D5\u05E9\u05D0 \u05D4\u05D6\u05D4" : `\u05DC\u05D4\u05EA\u05D7\u05D9\u05DC \u05E2\u05DD ${chosen.size} \u05E0\u05D5\u05E9\u05D0\u05D9\u05DD`
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("button", { type: "button", className: "fd-link", onClick: onClose, children: "\u05E1\u05D2\u05D9\u05E8\u05D4" })
+        /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("button", { type: "button", className: "fd-link", onClick: onClose, children: "\u05E1\u05D2\u05D9\u05E8\u05D4" })
       ] }) })
     ] });
   }
@@ -34523,7 +34734,7 @@
   init_define_process_env();
   init_lucide_react();
   init_Lugi();
-  var import_jsx_runtime38 = __toESM(require_jsx_runtime());
+  var import_jsx_runtime39 = __toESM(require_jsx_runtime());
   var CHOICES = [
     ["more", "\u05E2\u05D5\u05D3"],
     ["less", "\u05E4\u05D7\u05D5\u05EA"]
@@ -34535,14 +34746,14 @@
     onChoose,
     onNext
   }) {
-    return /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)("div", { className: `fd-stage ${live ? "fd-live" : ""}`, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("div", { className: "fd-paper" }),
-      /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)("div", { className: "fd-col", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)("div", { className: "fd-page", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("h2", { children: "\u05DE\u05D4 \u05D1\u05D0 \u05DC\u05DA \u05DC\u05E8\u05D0\u05D5\u05EA?" }),
-          /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("ul", { className: "fd-ask", children: topics.map((t) => /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)("li", { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("span", { children: t.name }),
-            CHOICES.map(([value, label]) => /* @__PURE__ */ (0, import_jsx_runtime38.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("div", { className: `fd-stage ${live ? "fd-live" : ""}`, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("div", { className: "fd-paper" }),
+      /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("div", { className: "fd-col", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("div", { className: "fd-page", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("h2", { children: "\u05DE\u05D4 \u05D1\u05D0 \u05DC\u05DA \u05DC\u05E8\u05D0\u05D5\u05EA?" }),
+          /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("ul", { className: "fd-ask", children: topics.map((t) => /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("li", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("span", { children: t.name }),
+            CHOICES.map(([value, label]) => /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(
               "button",
               {
                 type: "button",
@@ -34556,10 +34767,10 @@
             ))
           ] }, t.id)) })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("div", { className: "fd-lugi", "data-at": "right", children: /* @__PURE__ */ (0, import_jsx_runtime38.jsx)(Lugi, { pose: "wonder" }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)("button", { type: "button", className: "fd-next", onClick: onNext, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("div", { className: "fd-lugi", "data-at": "right", children: /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Lugi, { pose: "wonder" }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("button", { type: "button", className: "fd-next", onClick: onNext, children: [
           "\u05D4\u05DC\u05D0\u05D4",
-          /* @__PURE__ */ (0, import_jsx_runtime38.jsx)(ChevronDown, { className: "h-5 w-5", strokeWidth: 2.6, "aria-hidden": true })
+          /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(ChevronDown, { className: "h-5 w-5", strokeWidth: 2.6, "aria-hidden": true })
         ] })
       ] })
     ] });
@@ -34574,53 +34785,53 @@
   init_define_process_env();
   init_lucide_react();
   init_Lugi();
-  var import_jsx_runtime47 = __toESM(require_jsx_runtime());
+  var import_jsx_runtime48 = __toESM(require_jsx_runtime());
   function DayDone({ progress, live, onChallenge, onNext }) {
     const t = progress?.title;
-    return /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: `fd-stage ${live ? "fd-live" : ""}`, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "fd-paper" }),
-      /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "fd-mood", "data-mood": "win" }),
-      /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "fd-col", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "fd-page", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("h2", { children: "\u05D6\u05D4 \u05D4\u05D9\u05D4 \u05D4\u05D9\u05E2\u05D3 \u05DC\u05D4\u05D9\u05D5\u05DD" }),
-          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("p", { className: "fd-lead", children: "\u05D0\u05E4\u05E9\u05E8 \u05DC\u05E2\u05E6\u05D5\u05E8 \u05DB\u05D0\u05DF \u05D1\u05DC\u05D1 \u05E9\u05DC\u05DD. \u05DE\u05D4 \u05E9\u05DC\u05DE\u05D3\u05EA \u05D9\u05D7\u05D6\u05D5\u05E8 \u05D0\u05DC\u05D9\u05DA \u05D1\u05E9\u05D0\u05DC\u05D5\u05EA \u05D1\u05D9\u05DE\u05D9\u05DD \u05D4\u05E7\u05E8\u05D5\u05D1\u05D9\u05DD." }),
-          /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "fd-stats", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { children: [
-              /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("b", { children: progress?.answered ?? 0 }),
-              /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { children: "\u05EA\u05E9\u05D5\u05D1\u05D5\u05EA \u05D4\u05D9\u05D5\u05DD" })
+    return /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)("div", { className: `fd-stage ${live ? "fd-live" : ""}`, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("div", { className: "fd-paper" }),
+      /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("div", { className: "fd-mood", "data-mood": "win" }),
+      /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)("div", { className: "fd-col", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)("div", { className: "fd-page", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("h2", { children: "\u05D6\u05D4 \u05D4\u05D9\u05D4 \u05D4\u05D9\u05E2\u05D3 \u05DC\u05D4\u05D9\u05D5\u05DD" }),
+          /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("p", { className: "fd-lead", children: "\u05D0\u05E4\u05E9\u05E8 \u05DC\u05E2\u05E6\u05D5\u05E8 \u05DB\u05D0\u05DF \u05D1\u05DC\u05D1 \u05E9\u05DC\u05DD. \u05DE\u05D4 \u05E9\u05DC\u05DE\u05D3\u05EA \u05D9\u05D7\u05D6\u05D5\u05E8 \u05D0\u05DC\u05D9\u05DA \u05D1\u05E9\u05D0\u05DC\u05D5\u05EA \u05D1\u05D9\u05DE\u05D9\u05DD \u05D4\u05E7\u05E8\u05D5\u05D1\u05D9\u05DD." }),
+          /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)("div", { className: "fd-stats", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)("div", { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("b", { children: progress?.answered ?? 0 }),
+              /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("span", { children: "\u05EA\u05E9\u05D5\u05D1\u05D5\u05EA \u05D4\u05D9\u05D5\u05DD" })
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { children: [
-              /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("b", { children: progress?.points ?? 0 }),
-              /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { children: "\u05E0\u05E7\u05D5\u05D3\u05D5\u05EA \u05D4\u05D9\u05D5\u05DD" })
+            /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)("div", { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("b", { children: progress?.points ?? 0 }),
+              /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("span", { children: "\u05E0\u05E7\u05D5\u05D3\u05D5\u05EA \u05D4\u05D9\u05D5\u05DD" })
             ] })
           ] }),
-          t && /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "fd-ladder", style: { "--w": `${Math.min(100, Math.round(t.have / Math.max(1, t.at) * 100))}%` }, children: [
+          t && /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)("div", { className: "fd-ladder", style: { "--w": `${Math.min(100, Math.round(t.have / Math.max(1, t.at) * 100))}%` }, children: [
             "\u05E2\u05D5\u05D3 ",
             t.at - t.have,
             " \u05E0\u05E7\u05D5\u05D3\u05D5\u05EA \u05DC\u05EA\u05D5\u05D0\u05E8 ",
             t.label,
             " ",
             t.emoji,
-            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("i", {})
+            /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("i", {})
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("button", { type: "button", className: "fd-more self-start", onClick: onChallenge, children: "\u05D0\u05EA\u05D2\u05E8 5 \u05E2\u05DD \u05D7\u05D1\u05E8\u05D9\u05DD" })
+          /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("button", { type: "button", className: "fd-more self-start", onClick: onChallenge, children: "\u05D0\u05EA\u05D2\u05E8 5 \u05E2\u05DD \u05D7\u05D1\u05E8\u05D9\u05DD" })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "fd-lugi", "data-at": "center", "data-jump": "1", children: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Lugi, { pose: "cheer", after: 600 }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("button", { type: "button", className: "fd-next", onClick: onNext, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("div", { className: "fd-lugi", "data-at": "center", "data-jump": "1", children: /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(Lugi, { pose: "cheer", after: 600 }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)("button", { type: "button", className: "fd-next", onClick: onNext, children: [
           "\u05E2\u05D5\u05D3 \u05E7\u05E6\u05EA",
-          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(ChevronDown, { className: "h-5 w-5", strokeWidth: 2.6, "aria-hidden": true })
+          /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(ChevronDown, { className: "h-5 w-5", strokeWidth: 2.6, "aria-hidden": true })
         ] })
       ] })
     ] });
   }
 
   // src/components/feed/sitting/FeedSlide.tsx
-  var import_jsx_runtime48 = __toESM(require_jsx_runtime());
+  var import_jsx_runtime49 = __toESM(require_jsx_runtime());
   function FeedSlide({ slide: s, active, covered, suspended, sitting, answers, actions, go, hideToast, ask, openChallenge }) {
     const { loved, helped, verdicts, wishes, progress, viewRef, seenPctRef } = sitting;
     const { pending, answer } = answers;
     const { love, less, share, toLugi, choose } = actions;
-    return s.kind === "clip" ? /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(
+    return s.kind === "clip" ? /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(
       ClipStage,
       {
         id: s.clipId,
@@ -34651,7 +34862,7 @@
           ask(s.clipId, s.item, s.title);
         }
       }
-    ) : s.kind === "question" ? /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(
+    ) : s.kind === "question" ? /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(
       QuestionStage,
       {
         questionId: s.questionId,
@@ -34676,7 +34887,7 @@
         },
         onNext: () => go(1)
       }
-    ) : s.kind === "ask" ? /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(AskStage, { topics: s.topics, wishes, live: active && !covered, onChoose: (id, value) => void choose(s, id, value), onNext: () => go(1) }) : s.kind === "done" ? /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(DayDone, { progress, live: active && !covered, onChallenge: () => openChallenge(null), onNext: () => go(1) }) : /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(Quiet, { pose: "nap", title: "\u05E8\u05D0\u05D9\u05EA \u05D4\u05DB\u05D5\u05DC \u05DC\u05D4\u05D9\u05D5\u05DD", text: "\u05DE\u05D7\u05E8 \u05E0\u05D7\u05D6\u05D5\u05E8 \u05DB\u05D0\u05DF \u05E2\u05DC \u05DE\u05D4 \u05E9\u05DB\u05D3\u05D0\u05D9 \u05DC\u05D7\u05D6\u05E7.", live: active });
+    ) : s.kind === "ask" ? /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(AskStage, { topics: s.topics, wishes, live: active && !covered, onChoose: (id, value) => void choose(s, id, value), onNext: () => go(1) }) : s.kind === "done" ? /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(DayDone, { progress, live: active && !covered, onChallenge: () => openChallenge(null), onNext: () => go(1) }) : /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(Quiet, { pose: "nap", title: "\u05E8\u05D0\u05D9\u05EA \u05D4\u05DB\u05D5\u05DC \u05DC\u05D4\u05D9\u05D5\u05DD", text: "\u05DE\u05D7\u05E8 \u05E0\u05D7\u05D6\u05D5\u05E8 \u05DB\u05D0\u05DF \u05E2\u05DC \u05DE\u05D4 \u05E9\u05DB\u05D3\u05D0\u05D9 \u05DC\u05D7\u05D6\u05E7.", live: active });
   }
 
   // src/components/feed/sitting/FeedTop.tsx
@@ -34685,9 +34896,9 @@
 
   // src/lib/hooks/useInStudentApp.tsx
   init_define_process_env();
-  var import_react48 = __toESM(require_react());
+  var import_react49 = __toESM(require_react());
   function useInStudentApp() {
-    return (0, import_react48.useSyncExternalStore)(
+    return (0, import_react49.useSyncExternalStore)(
       () => () => {
       },
       () => /LugipodStudentApp/.test(navigator.userAgent),
@@ -34725,43 +34936,43 @@
   var heNumericDate = he({ day: "numeric", month: "numeric", year: "numeric" });
 
   // src/components/feed/sitting/FeedTop.tsx
-  var import_jsx_runtime49 = __toESM(require_jsx_runtime());
+  var import_jsx_runtime50 = __toESM(require_jsx_runtime());
   function FeedTop({ lights, page, form, progress, chip, openTopics }) {
     const inApp = useInStudentApp();
-    return /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("div", { className: "fd-top", "data-lights": lights ? 1 : 0, "data-page": page, "data-form": form, children: /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("div", { children: [
-      !inApp && /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("a", { href: "/dashboard", className: "fd-chip !px-[11px]", "aria-label": "\u05DC\u05E2\u05DE\u05D5\u05D3 \u05D4\u05D1\u05D9\u05EA", children: /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(House, { className: "h-[18px] w-[18px]", strokeWidth: 2.3, "aria-hidden": true }) }),
-      progress?.lesson ? /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)(import_jsx_runtime49.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("a", { href: progress.lesson.live ? `/meeting/lesson/${progress.lesson.id}` : "/dashboard", onClick: (e) => openInApp("home") && e.preventDefault(), className: "fd-chip fd-lesson", children: [
-          progress.lesson.live && /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("i", { className: "fd-dot", "aria-hidden": true }),
-          /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("span", { children: /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("b", { children: progress.lesson.live ? "\u05D4\u05E9\u05D9\u05E2\u05D5\u05E8 \u05E2\u05DB\u05E9\u05D9\u05D5" : `\u05E9\u05D9\u05E2\u05D5\u05E8 \u05D1-${heTime.format(new Date(progress.lesson.startsAt))}` }) })
+    return /* @__PURE__ */ (0, import_jsx_runtime50.jsx)("div", { className: "fd-top", "data-lights": lights ? 1 : 0, "data-page": page, "data-form": form, children: /* @__PURE__ */ (0, import_jsx_runtime50.jsxs)("div", { children: [
+      !inApp && /* @__PURE__ */ (0, import_jsx_runtime50.jsx)("a", { href: "/dashboard", className: "fd-chip !px-[11px]", "aria-label": "\u05DC\u05E2\u05DE\u05D5\u05D3 \u05D4\u05D1\u05D9\u05EA", children: /* @__PURE__ */ (0, import_jsx_runtime50.jsx)(House, { className: "h-[18px] w-[18px]", strokeWidth: 2.3, "aria-hidden": true }) }),
+      progress?.lesson ? /* @__PURE__ */ (0, import_jsx_runtime50.jsxs)(import_jsx_runtime50.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime50.jsxs)("a", { href: progress.lesson.live ? `/meeting/lesson/${progress.lesson.id}` : "/dashboard", onClick: (e) => openInApp("home") && e.preventDefault(), className: "fd-chip fd-lesson", children: [
+          progress.lesson.live && /* @__PURE__ */ (0, import_jsx_runtime50.jsx)("i", { className: "fd-dot", "aria-hidden": true }),
+          /* @__PURE__ */ (0, import_jsx_runtime50.jsx)("span", { children: /* @__PURE__ */ (0, import_jsx_runtime50.jsx)("b", { children: progress.lesson.live ? "\u05D4\u05E9\u05D9\u05E2\u05D5\u05E8 \u05E2\u05DB\u05E9\u05D9\u05D5" : `\u05E9\u05D9\u05E2\u05D5\u05E8 \u05D1-${heTime.format(new Date(progress.lesson.startsAt))}` }) })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("button", { type: "button", className: "fd-chip fd-icon", onClick: openTopics, "aria-label": "\u05E0\u05D5\u05E9\u05D0\u05D9\u05DD \u05D5\u05E9\u05DE\u05D5\u05E8\u05D9\u05DD", children: /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(Heart, { className: "h-[18px] w-[18px]", strokeWidth: 2.4, "aria-hidden": true }) })
-      ] }) : /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("button", { type: "button", className: "fd-chip", onClick: openTopics, "aria-label": `\u05DE\u05D4 \u05DC\u05D5\u05DE\u05D3\u05D9\u05DD \u05E2\u05DB\u05E9\u05D9\u05D5: ${chip}. \u05D5\u05D2\u05DD \u05D4\u05E7\u05DC\u05D9\u05E4\u05D9\u05DD \u05D4\u05E9\u05DE\u05D5\u05E8\u05D9\u05DD`, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(SlidersHorizontal, { className: "h-4 w-4 shrink-0", strokeWidth: 2.4, "aria-hidden": true }),
-        /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("span", { children: chip })
+        /* @__PURE__ */ (0, import_jsx_runtime50.jsx)("button", { type: "button", className: "fd-chip fd-icon", onClick: openTopics, "aria-label": "\u05E0\u05D5\u05E9\u05D0\u05D9\u05DD \u05D5\u05E9\u05DE\u05D5\u05E8\u05D9\u05DD", children: /* @__PURE__ */ (0, import_jsx_runtime50.jsx)(Heart, { className: "h-[18px] w-[18px]", strokeWidth: 2.4, "aria-hidden": true }) })
+      ] }) : /* @__PURE__ */ (0, import_jsx_runtime50.jsxs)("button", { type: "button", className: "fd-chip", onClick: openTopics, "aria-label": `\u05DE\u05D4 \u05DC\u05D5\u05DE\u05D3\u05D9\u05DD \u05E2\u05DB\u05E9\u05D9\u05D5: ${chip}. \u05D5\u05D2\u05DD \u05D4\u05E7\u05DC\u05D9\u05E4\u05D9\u05DD \u05D4\u05E9\u05DE\u05D5\u05E8\u05D9\u05DD`, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime50.jsx)(SlidersHorizontal, { className: "h-4 w-4 shrink-0", strokeWidth: 2.4, "aria-hidden": true }),
+        /* @__PURE__ */ (0, import_jsx_runtime50.jsx)("span", { children: chip })
       ] }),
-      progress && /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("div", { className: "fd-pips", role: "img", "aria-label": `${progress.answered} \u05EA\u05E9\u05D5\u05D1\u05D5\u05EA \u05D4\u05D9\u05D5\u05DD, \u05D4\u05D9\u05E2\u05D3 ${progress.goal}`, children: progress.answered >= progress.goal ? /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("span", { className: "fd-chip !gap-1.5", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(Check, { className: "h-4 w-4", strokeWidth: 3.2, "aria-hidden": true }),
-        /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("b", { className: "tabular-nums", children: progress.answered })
-      ] }) : Array.from({ length: progress.goal }, (_, i2) => /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("i", { className: "fd-pip", "data-on": i2 < progress.answered ? 1 : 0 }, `${i2}-${i2 < progress.answered}`)) })
+      progress && /* @__PURE__ */ (0, import_jsx_runtime50.jsx)("div", { className: "fd-pips", role: "img", "aria-label": `${progress.answered} \u05EA\u05E9\u05D5\u05D1\u05D5\u05EA \u05D4\u05D9\u05D5\u05DD, \u05D4\u05D9\u05E2\u05D3 ${progress.goal}`, children: progress.answered >= progress.goal ? /* @__PURE__ */ (0, import_jsx_runtime50.jsxs)("span", { className: "fd-chip !gap-1.5", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime50.jsx)(Check, { className: "h-4 w-4", strokeWidth: 3.2, "aria-hidden": true }),
+        /* @__PURE__ */ (0, import_jsx_runtime50.jsx)("b", { className: "tabular-nums", children: progress.answered })
+      ] }) : Array.from({ length: progress.goal }, (_, i2) => /* @__PURE__ */ (0, import_jsx_runtime50.jsx)("i", { className: "fd-pip", "data-on": i2 < progress.answered ? 1 : 0 }, `${i2}-${i2 < progress.answered}`)) })
     ] }) });
   }
 
   // src/components/feed/sitting/useAnswers.ts
   init_define_process_env();
-  var import_react50 = __toESM(require_react());
+  var import_react51 = __toESM(require_react());
 
   // src/components/Award.tsx
   init_define_process_env();
-  var import_react49 = __toESM(require_react());
+  var import_react50 = __toESM(require_react());
   var import_react_dom = __toESM(require_react_dom());
 
   // src/components/Mascot.tsx
   init_define_process_env();
-  var import_jsx_runtime50 = __toESM(require_jsx_runtime());
+  var import_jsx_runtime51 = __toESM(require_jsx_runtime());
 
   // src/components/Award.tsx
-  var import_jsx_runtime51 = __toESM(require_jsx_runtime());
+  var import_jsx_runtime52 = __toESM(require_jsx_runtime());
   var EVENT = "lugi-award";
   function fireAward(opts) {
     if (typeof window === "undefined") return;
@@ -34841,8 +35052,8 @@
   var today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jerusalem" }).format(/* @__PURE__ */ new Date());
   var now = () => performance.now();
   function useAnswers({ verdicts, setVerdicts, setSlides, progress, takeProgress, signal }, shownFor) {
-    const [pending, setPending] = (0, import_react50.useState)({});
-    const sending = (0, import_react50.useRef)(/* @__PURE__ */ new Set());
+    const [pending, setPending] = (0, import_react51.useState)({});
+    const sending = (0, import_react51.useRef)(/* @__PURE__ */ new Set());
     async function answer(item, choice, again) {
       if (sending.current.has(item) || verdicts[item]) return;
       sending.current.add(item);
@@ -34883,10 +35094,10 @@
 
   // src/components/feed/sitting/useCardActions.ts
   init_define_process_env();
-  var import_react51 = __toESM(require_react());
+  var import_react52 = __toESM(require_react());
   init_net();
   function useCardActions({ slides, index, verdicts, helped, setHelped, loved, setLoved, wishes, setWishes, sessionRef, signal }, { say, go }) {
-    const sending = (0, import_react51.useRef)(/* @__PURE__ */ new Set());
+    const sending = (0, import_react52.useRef)(/* @__PURE__ */ new Set());
     async function toLugi(item, questionId) {
       if (sending.current.has(`lugi-${item}`)) return;
       sending.current.add(`lugi-${item}`);
@@ -34898,8 +35109,8 @@
       keep({ session: sessionRef.current, slides, verdicts, helped: [...next], loved, wishes, index });
       leaveTo(`/solution/${questionId}?from=feed&start=guided`);
     }
-    const wish = (0, import_react51.useRef)(/* @__PURE__ */ new Map());
-    const kept2 = (0, import_react51.useRef)(/* @__PURE__ */ new Map());
+    const wish = (0, import_react52.useRef)(/* @__PURE__ */ new Map());
+    const kept2 = (0, import_react52.useRef)(/* @__PURE__ */ new Map());
     async function love(item, on3, before) {
       wish.current.set(item, on3);
       setLoved((l) => ({ ...l, [item]: on3 }));
@@ -34930,8 +35141,8 @@
       const res = await call("/api/student/feed/event", { body: { item, disliked: true }, keepalive: true }).catch(() => null);
       if (!res?.json) say("\u05D6\u05D4 \u05DC\u05D0 \u05E0\u05E9\u05DE\u05E8. \u05D0\u05E4\u05E9\u05E8 \u05DC\u05E0\u05E1\u05D5\u05EA \u05E9\u05D5\u05D1");
     }
-    const wanted = (0, import_react51.useRef)({});
-    const stored = (0, import_react51.useRef)({});
+    const wanted = (0, import_react52.useRef)({});
+    const stored = (0, import_react52.useRef)({});
     async function choose(card, topicId, value) {
       const next = { ...wishes };
       if (value) next[topicId] = value;
@@ -34982,13 +35193,13 @@ ${url}`);
 
   // src/components/feed/sitting/useDwell.ts
   init_define_process_env();
-  var import_react52 = __toESM(require_react());
+  var import_react53 = __toESM(require_react());
   init_net();
   init_sfx();
   var fresh = (item, since) => ({ item, ms: 0, since, touches: 0, away: 0, awayMs: 0, left: null });
   function useDwell({ viewRef, seenPctRef, toldRef }, currentItem, covered) {
-    const [suspended, setSuspended] = (0, import_react52.useState)(false);
-    const report = (0, import_react52.useCallback)((done) => {
+    const [suspended, setSuspended] = (0, import_react53.useState)(false);
+    const report = (0, import_react53.useCallback)((done) => {
       const v = viewRef.current;
       if (!v) return;
       if (v.since != null) v.ms += performance.now() - v.since;
@@ -34997,8 +35208,8 @@ ${url}`);
       });
       v.ms = 0;
     }, [viewRef, toldRef]);
-    const shownFor = (0, import_react52.useRef)(fresh("", null));
-    (0, import_react52.useEffect)(() => {
+    const shownFor = (0, import_react53.useRef)(fresh("", null));
+    (0, import_react53.useEffect)(() => {
       if (!currentItem || covered) return;
       viewRef.current = { item: currentItem, since: performance.now(), ms: 0, pct: seenPctRef.current.get(currentItem) ?? 0, moves: [] };
       const s = shownFor.current;
@@ -35011,7 +35222,7 @@ ${url}`);
         t.since = null;
       };
     }, [currentItem, covered, report, viewRef, seenPctRef]);
-    (0, import_react52.useEffect)(() => {
+    (0, import_react53.useEffect)(() => {
       let paused = false;
       const stop = () => {
         report(true);
@@ -35063,11 +35274,11 @@ ${url}`);
 
   // src/components/feed/sitting/useFeedScroll.ts
   init_define_process_env();
-  var import_react53 = __toESM(require_react());
+  var import_react54 = __toESM(require_react());
   init_sfx();
   function useFeedScroll(sitting, { tail, sheet: sheet2, asking, closeSheet }) {
     const { slides, setSlides, index, setIndex, loved, phase, backToRef, scrollerRef, fetchingRef, offlineRef, seenPctRef, droppedRef, more } = sitting;
-    (0, import_react53.useLayoutEffect)(() => {
+    (0, import_react54.useLayoutEffect)(() => {
       const el = scrollerRef.current;
       if (backToRef.current == null || !el || !slides.length) return;
       el.scrollTo({ top: backToRef.current * el.clientHeight, behavior: "instant" });
@@ -35092,17 +35303,17 @@ ${url}`);
       setIndex(i2);
       play("page");
     };
-    (0, import_react53.useEffect)(() => {
+    (0, import_react54.useEffect)(() => {
       if (phase !== "ready" || !tail) return;
       if (offlineRef.current ? index === slides.length : index >= slides.length - 2) void more();
     }, [index, slides.length, tail, phase, more, offlineRef]);
-    const go = (0, import_react53.useCallback)((by) => {
+    const go = (0, import_react54.useCallback)((by) => {
       const el = scrollerRef.current;
       if (!el) return;
       const i2 = Math.round(el.scrollTop / el.clientHeight) + by;
       el.scrollTo({ top: i2 * el.clientHeight, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
     }, [scrollerRef]);
-    (0, import_react53.useEffect)(() => {
+    (0, import_react54.useEffect)(() => {
       const onKey = (e) => {
         if (sheet2) {
           if (e.key === "Escape" && sheet2 === "change") closeSheet();
@@ -35120,11 +35331,11 @@ ${url}`);
       window.addEventListener("keydown", onKey);
       return () => window.removeEventListener("keydown", onKey);
     }, [go, sheet2, asking, closeSheet]);
-    const at2 = (0, import_react53.useRef)(0);
-    (0, import_react53.useEffect)(() => {
+    const at2 = (0, import_react54.useRef)(0);
+    (0, import_react54.useEffect)(() => {
       at2.current = index;
     }, [index]);
-    (0, import_react53.useEffect)(() => {
+    (0, import_react54.useEffect)(() => {
       const el = scrollerRef.current;
       if (!el) return;
       let h = el.clientHeight;
@@ -35136,7 +35347,7 @@ ${url}`);
       ro.observe(el);
       return () => ro.disconnect();
     }, [scrollerRef]);
-    const drop = (0, import_react53.useCallback)((item) => {
+    const drop = (0, import_react54.useCallback)((item) => {
       setSlides((old) => {
         const i2 = old.findIndex((s) => s.item === item);
         if (i2 < 0) return old;
@@ -35151,35 +35362,35 @@ ${url}`);
 
   // src/components/feed/sitting/useSitting.ts
   init_define_process_env();
-  var import_react54 = __toESM(require_react());
+  var import_react55 = __toESM(require_react());
   init_net();
   var POSES = ["search", "wink", "praise"];
   function useSitting(prepared, openChallenge) {
-    const [slides, setSlides] = (0, import_react54.useState)([]);
-    const [index, setIndex] = (0, import_react54.useState)(0);
-    const [verdicts, setVerdicts] = (0, import_react54.useState)({});
-    const [helped, setHelped] = (0, import_react54.useState)(/* @__PURE__ */ new Set());
-    const [loved, setLoved] = (0, import_react54.useState)({});
-    const [wishes, setWishes] = (0, import_react54.useState)({});
-    const [progress, setProgress] = (0, import_react54.useState)(null);
-    const [phase, setPhase] = (0, import_react54.useState)("loading");
-    const [offline, setOffline] = (0, import_react54.useState)(false);
-    const sessionRef = (0, import_react54.useRef)("");
-    const backToRef = (0, import_react54.useRef)(null);
-    const scrollerRef = (0, import_react54.useRef)(null);
-    const fetchingRef = (0, import_react54.useRef)(false);
-    const generation = (0, import_react54.useRef)(0);
-    const life = (0, import_react54.useRef)(null);
-    const offlineRef = (0, import_react54.useRef)(false);
-    const unlocked = (0, import_react54.useRef)(null);
-    const first = (0, import_react54.useRef)(void 0);
-    const early = (0, import_react54.useRef)(null);
-    const viewRef = (0, import_react54.useRef)(null);
-    const seenPctRef = (0, import_react54.useRef)(/* @__PURE__ */ new Map());
-    const droppedRef = (0, import_react54.useRef)([]);
-    const toldRef = (0, import_react54.useRef)(Promise.resolve());
-    const signal = (0, import_react54.useCallback)(() => life.current?.signal, []);
-    const takeProgress = (0, import_react54.useCallback)((p) => {
+    const [slides, setSlides] = (0, import_react55.useState)([]);
+    const [index, setIndex] = (0, import_react55.useState)(0);
+    const [verdicts, setVerdicts] = (0, import_react55.useState)({});
+    const [helped, setHelped] = (0, import_react55.useState)(/* @__PURE__ */ new Set());
+    const [loved, setLoved] = (0, import_react55.useState)({});
+    const [wishes, setWishes] = (0, import_react55.useState)({});
+    const [progress, setProgress] = (0, import_react55.useState)(null);
+    const [phase, setPhase] = (0, import_react55.useState)("loading");
+    const [offline, setOffline] = (0, import_react55.useState)(false);
+    const sessionRef = (0, import_react55.useRef)("");
+    const backToRef = (0, import_react55.useRef)(null);
+    const scrollerRef = (0, import_react55.useRef)(null);
+    const fetchingRef = (0, import_react55.useRef)(false);
+    const generation = (0, import_react55.useRef)(0);
+    const life = (0, import_react55.useRef)(null);
+    const offlineRef = (0, import_react55.useRef)(false);
+    const unlocked = (0, import_react55.useRef)(null);
+    const first = (0, import_react55.useRef)(void 0);
+    const early = (0, import_react55.useRef)(null);
+    const viewRef = (0, import_react55.useRef)(null);
+    const seenPctRef = (0, import_react55.useRef)(/* @__PURE__ */ new Map());
+    const droppedRef = (0, import_react55.useRef)([]);
+    const toldRef = (0, import_react55.useRef)(Promise.resolve());
+    const signal = (0, import_react55.useCallback)(() => life.current?.signal, []);
+    const takeProgress = (0, import_react55.useCallback)((p) => {
       if (!p) return;
       const titles = p.unlocked ?? [];
       if (unlocked.current) {
@@ -35189,11 +35400,11 @@ ${url}`);
       unlocked.current = new Set(titles);
       setProgress(p);
     }, []);
-    const lost = (0, import_react54.useCallback)((is) => {
+    const lost = (0, import_react55.useCallback)((is) => {
       offlineRef.current = is;
       setOffline(is);
     }, []);
-    const more = (0, import_react54.useCallback)(async () => {
+    const more = (0, import_react55.useCallback)(async () => {
       if (fetchingRef.current) return;
       fetchingRef.current = true;
       lost(false);
@@ -35233,7 +35444,7 @@ ${url}`);
         if (gen === generation.current) fetchingRef.current = false;
       }
     }, [takeProgress, lost, signal]);
-    const start = (0, import_react54.useCallback)(() => {
+    const start = (0, import_react55.useCallback)(() => {
       generation.current++;
       fetchingRef.current = false;
       const ready2 = early.current;
@@ -35247,7 +35458,7 @@ ${url}`);
       scrollerRef.current?.scrollTo({ top: 0 });
       void more();
     }, [more]);
-    (0, import_react54.useEffect)(() => {
+    (0, import_react55.useEffect)(() => {
       const c = new AbortController();
       life.current = c;
       fetchingRef.current = false;
@@ -35288,7 +35499,7 @@ ${url}`);
         c.abort();
       };
     }, [more, start, openChallenge, prepared]);
-    (0, import_react54.useEffect)(() => {
+    (0, import_react55.useEffect)(() => {
       if (!slides.length) return;
       keep({ session: sessionRef.current, slides, verdicts, helped: [...helped], loved, wishes, index });
     }, [slides, verdicts, helped, loved, wishes, index]);
@@ -35326,58 +35537,58 @@ ${url}`);
 
   // src/components/feed/sitting/useToast.ts
   init_define_process_env();
-  var import_react55 = __toESM(require_react());
+  var import_react56 = __toESM(require_react());
   function useToast() {
-    const [toast, setToast] = (0, import_react55.useState)(null);
-    const timer2 = (0, import_react55.useRef)(void 0);
-    const say = (0, import_react55.useCallback)((text2) => {
+    const [toast, setToast] = (0, import_react56.useState)(null);
+    const timer2 = (0, import_react56.useRef)(void 0);
+    const say = (0, import_react56.useCallback)((text2) => {
       clearTimeout(timer2.current);
       setToast(text2);
       timer2.current = setTimeout(() => setToast(null), 2200);
     }, []);
-    const hide = (0, import_react55.useCallback)(() => setToast(null), []);
-    (0, import_react55.useEffect)(() => () => clearTimeout(timer2.current), []);
+    const hide = (0, import_react56.useCallback)(() => setToast(null), []);
+    (0, import_react56.useEffect)(() => () => clearTimeout(timer2.current), []);
     return { toast, say, hide };
   }
 
   // src/components/feed/sitting/useTopics.ts
   init_define_process_env();
-  var import_react56 = __toESM(require_react());
+  var import_react57 = __toESM(require_react());
   init_net();
   function useTopics(ready2, signal) {
-    const [topics, setTopics] = (0, import_react56.useState)(null);
-    const loadTopics = (0, import_react56.useCallback)(async () => {
+    const [topics, setTopics] = (0, import_react57.useState)(null);
+    const loadTopics = (0, import_react57.useCallback)(async () => {
       try {
         const { json } = await call("/api/student/feed/topics", { signal: signal() });
         if (json && Array.isArray(json.groups)) setTopics(json);
       } catch {
       }
     }, [signal]);
-    (0, import_react56.useEffect)(() => {
+    (0, import_react57.useEffect)(() => {
       if (ready2) queueMicrotask(() => void loadTopics());
     }, [ready2, loadTopics]);
     return { topics, setTopics, loadTopics };
   }
 
   // src/components/feed/Feed.tsx
-  var import_jsx_runtime53 = __toESM(require_jsx_runtime());
+  var import_jsx_runtime54 = __toESM(require_jsx_runtime());
   var Challenge2 = (0, import_dynamic.default)(() => Promise.resolve().then(() => (init_Challenge(), Challenge_exports)), { ssr: false });
   function Feed({ first: prepared }) {
-    const [sheet2, setSheet] = (0, import_react58.useState)(null);
-    const [contest, setContest] = (0, import_react58.useState)(null);
-    const [asked, setAsked] = (0, import_react58.useState)([]);
-    const [asking, setAsking] = (0, import_react58.useState)(null);
+    const [sheet2, setSheet] = (0, import_react59.useState)(null);
+    const [contest, setContest] = (0, import_react59.useState)(null);
+    const [asked, setAsked] = (0, import_react59.useState)([]);
+    const [asking, setAsking] = (0, import_react59.useState)(null);
     const { toast, say, hide: hideToast } = useToast();
-    (0, import_react58.useSyncExternalStore)(subscribeSound, soundOn, () => false);
-    const openChallenge = (0, import_react58.useCallback)((code) => {
+    (0, import_react59.useSyncExternalStore)(subscribeSound, soundOn, () => false);
+    const openChallenge = (0, import_react59.useCallback)((code) => {
       setContest(code);
       setSheet("challenge");
     }, []);
-    const closeSheet = (0, import_react58.useCallback)(() => setSheet(null), []);
+    const closeSheet = (0, import_react59.useCallback)(() => setSheet(null), []);
     const sitting = useSitting(prepared, openChallenge);
     const { slides, index, verdicts, progress, phase, offline, scrollerRef, offlineRef, signal, more, start } = sitting;
     const { topics, setTopics, loadTopics } = useTopics(phase === "ready", signal);
-    (0, import_react58.useEffect)(() => {
+    (0, import_react59.useEffect)(() => {
       const online = () => {
         if (phase === "error") start();
         else if (offlineRef.current) void more();
@@ -35417,15 +35628,15 @@ ${url}`);
     const scene = !sheet2 && current?.kind === "clip" ? current.script.scene : void 0;
     const page = isLight(scene) ? "light" : scene?.kind === "flash" ? "posters" : void 0;
     const lightTop = sheet2 ? sheet2 === "challenge" : current?.kind === "question" ? current.form !== "rush" : page != null;
-    (0, import_react58.useEffect)(() => pageTop(lightTop), [lightTop]);
+    (0, import_react59.useEffect)(() => pageTop(lightTop), [lightTop]);
     const names = topics?.groups.flatMap((g) => g.topics).filter((t) => topics.chosen.includes(t.id)) ?? [];
     const chip = names.length === 0 ? "\u05D1\u05E9\u05D1\u05D9\u05DC\u05DA" : names.length === 1 ? names[0].name : `${names.length} \u05E0\u05D5\u05E9\u05D0\u05D9\u05DD`;
-    return /* @__PURE__ */ (0, import_jsx_runtime53.jsxs)("main", { className: "fd-root", dir: "rtl", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime53.jsx)("h1", { className: "sr-only", children: "\u05DC\u05D5\u05D2\u05D9\u05E4\u05D9\u05D3" }),
-      /* @__PURE__ */ (0, import_jsx_runtime53.jsxs)("div", { ref: scrollerRef, className: "fd-scroll", onScroll, tabIndex: -1, inert: covered, children: [
+    return /* @__PURE__ */ (0, import_jsx_runtime54.jsxs)("main", { className: "fd-root", dir: "rtl", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime54.jsx)("h1", { className: "sr-only", children: "\u05DC\u05D5\u05D2\u05D9\u05E4\u05D9\u05D3" }),
+      /* @__PURE__ */ (0, import_jsx_runtime54.jsxs)("div", { ref: scrollerRef, className: "fd-scroll", onScroll, tabIndex: -1, inert: covered, children: [
         slides.map((s, i2) => {
           const near = Math.abs(i2 - index) <= 1;
-          return /* @__PURE__ */ (0, import_jsx_runtime53.jsx)("section", { className: "fd-slide", "aria-hidden": i2 !== index, inert: i2 !== index, children: near && /* @__PURE__ */ (0, import_jsx_runtime53.jsx)(SlideBoundary, { item: s.item, onFail: () => drop(s.item), children: /* @__PURE__ */ (0, import_jsx_runtime53.jsx)(
+          return /* @__PURE__ */ (0, import_jsx_runtime54.jsx)("section", { className: "fd-slide", "aria-hidden": i2 !== index, inert: i2 !== index, children: near && /* @__PURE__ */ (0, import_jsx_runtime54.jsx)(SlideBoundary, { item: s.item, onFail: () => drop(s.item), children: /* @__PURE__ */ (0, import_jsx_runtime54.jsx)(
             FeedSlide,
             {
               slide: s,
@@ -35443,10 +35654,10 @@ ${url}`);
           ) }) }, s.item);
         }),
         tail && // a new key for every batch: the browser must not follow this page down when cards arrive above it
-        /* @__PURE__ */ (0, import_jsx_runtime53.jsx)("section", { className: "fd-slide", "aria-hidden": index !== slides.length, inert: index !== slides.length, children: index < slides.length - 1 ? null : offline ? /* @__PURE__ */ (0, import_jsx_runtime53.jsx)(Quiet, { pose: "shy", title: "\u05D0\u05D9\u05DF \u05D7\u05D9\u05D1\u05D5\u05E8", text: "\u05DB\u05E9\u05D4\u05E8\u05E9\u05EA \u05EA\u05D7\u05D6\u05D5\u05E8 \u05E0\u05DE\u05E9\u05D9\u05DA \u05DE\u05DB\u05D0\u05DF \u05DC\u05D1\u05D3.", live: index === slides.length, action: { label: "\u05DC\u05E0\u05E1\u05D5\u05EA \u05E9\u05D5\u05D1", run: () => void more() } }) : /* @__PURE__ */ (0, import_jsx_runtime53.jsx)(Loading, { live: index === slides.length }) }, `tail-${slides.length}`),
-        !slides.length && !sheet2 && /* @__PURE__ */ (0, import_jsx_runtime53.jsx)("section", { className: "fd-slide", children: phase === "error" ? /* @__PURE__ */ (0, import_jsx_runtime53.jsx)(Quiet, { pose: "shy", title: "\u05DC\u05D0 \u05D4\u05E6\u05DC\u05D7\u05E0\u05D5 \u05DC\u05D8\u05E2\u05D5\u05DF", text: "\u05DB\u05E0\u05E8\u05D0\u05D4 \u05EA\u05E7\u05DC\u05D4 \u05E8\u05D2\u05E2\u05D9\u05EA \u05D1\u05D7\u05D9\u05D1\u05D5\u05E8.", live: true, action: { label: "\u05DC\u05E0\u05E1\u05D5\u05EA \u05E9\u05D5\u05D1", run: start } }) : /* @__PURE__ */ (0, import_jsx_runtime53.jsx)(Loading, { live: true }) })
+        /* @__PURE__ */ (0, import_jsx_runtime54.jsx)("section", { className: "fd-slide", "aria-hidden": index !== slides.length, inert: index !== slides.length, children: index < slides.length - 1 ? null : offline ? /* @__PURE__ */ (0, import_jsx_runtime54.jsx)(Quiet, { pose: "shy", title: "\u05D0\u05D9\u05DF \u05D7\u05D9\u05D1\u05D5\u05E8", text: "\u05DB\u05E9\u05D4\u05E8\u05E9\u05EA \u05EA\u05D7\u05D6\u05D5\u05E8 \u05E0\u05DE\u05E9\u05D9\u05DA \u05DE\u05DB\u05D0\u05DF \u05DC\u05D1\u05D3.", live: index === slides.length, action: { label: "\u05DC\u05E0\u05E1\u05D5\u05EA \u05E9\u05D5\u05D1", run: () => void more() } }) : /* @__PURE__ */ (0, import_jsx_runtime54.jsx)(Loading, { live: index === slides.length }) }, `tail-${slides.length}`),
+        !slides.length && !sheet2 && /* @__PURE__ */ (0, import_jsx_runtime54.jsx)("section", { className: "fd-slide", children: phase === "error" ? /* @__PURE__ */ (0, import_jsx_runtime54.jsx)(Quiet, { pose: "shy", title: "\u05DC\u05D0 \u05D4\u05E6\u05DC\u05D7\u05E0\u05D5 \u05DC\u05D8\u05E2\u05D5\u05DF", text: "\u05DB\u05E0\u05E8\u05D0\u05D4 \u05EA\u05E7\u05DC\u05D4 \u05E8\u05D2\u05E2\u05D9\u05EA \u05D1\u05D7\u05D9\u05D1\u05D5\u05E8.", live: true, action: { label: "\u05DC\u05E0\u05E1\u05D5\u05EA \u05E9\u05D5\u05D1", run: start } }) : /* @__PURE__ */ (0, import_jsx_runtime54.jsx)(Loading, { live: true }) })
       ] }),
-      !sheet2 && !asking && /* @__PURE__ */ (0, import_jsx_runtime53.jsx)(
+      !sheet2 && !asking && /* @__PURE__ */ (0, import_jsx_runtime54.jsx)(
         FeedTop,
         {
           lights,
@@ -35457,9 +35668,9 @@ ${url}`);
           openTopics
         }
       ),
-      sheet2 === "change" && /* @__PURE__ */ (0, import_jsx_runtime53.jsx)(TopicSheet, { topics, onSave: chooseTopics, onRetry: () => void loadTopics(), onClose: () => setSheet(null), onSaved: () => setSheet("saved"), onChallenge: () => openChallenge(null) }),
-      sheet2 === "saved" && /* @__PURE__ */ (0, import_jsx_runtime53.jsx)(SavedSheet, { suspended, onShare: (id, title) => void share(id, title), onClose: () => setSheet(null) }),
-      sheet2 === "challenge" && /* @__PURE__ */ (0, import_jsx_runtime53.jsx)(
+      sheet2 === "change" && /* @__PURE__ */ (0, import_jsx_runtime54.jsx)(TopicSheet, { topics, onSave: chooseTopics, onRetry: () => void loadTopics(), onClose: () => setSheet(null), onSaved: () => setSheet("saved"), onChallenge: () => openChallenge(null) }),
+      sheet2 === "saved" && /* @__PURE__ */ (0, import_jsx_runtime54.jsx)(SavedSheet, { suspended, onShare: (id, title) => void share(id, title), onClose: () => setSheet(null) }),
+      sheet2 === "challenge" && /* @__PURE__ */ (0, import_jsx_runtime54.jsx)(
         Challenge2,
         {
           code: contest,
@@ -35475,8 +35686,8 @@ ${url}`);
           }
         }
       ),
-      asked.map((a) => /* @__PURE__ */ (0, import_jsx_runtime53.jsx)(ReelChat, { clipId: a.clipId, item: a.item, title: a.title, open: asking === a.clipId, onClose: () => setAsking(null) }, a.clipId)),
-      toast && /* @__PURE__ */ (0, import_jsx_runtime53.jsx)("p", { className: "fd-toast", role: "status", children: toast })
+      asked.map((a) => /* @__PURE__ */ (0, import_jsx_runtime54.jsx)(ReelChat, { clipId: a.clipId, item: a.item, title: a.title, open: asking === a.clipId, onClose: () => setAsking(null) }, a.clipId)),
+      toast && /* @__PURE__ */ (0, import_jsx_runtime54.jsx)("p", { className: "fd-toast", role: "status", children: toast })
     ] });
   }
 
@@ -35506,21 +35717,23 @@ ${url}`);
     bisect: () => [[3.2, 3.1], [7.5, 2.8], [5, 4.5], [2.4, 3]],
     // round the circle from where the point is
     arc: () => Array.from({ length: 28 }, (_, i2) => -52 + (i2 < 20 ? i2 * 7.5 : (39 - i2) * 7.5)).map((a) => [5 + 3.75 * Math.sin(a * Math.PI / 180), 4.55 - 3.75 * Math.cos(a * Math.PI / 180)]),
+    // from 30 degrees over the top to the other side
+    wheel: () => Array.from({ length: 13 }, (_, i2) => 30 + i2 * 10.2).map((a) => [5 + 3.1 * Math.cos(a * Math.PI / 180), 4.35 - 3.1 * Math.sin(a * Math.PI / 180)]),
     gates: () => [[8.1, 5], [6, 5], [4, 5.1], [3, 5], [2.1, 5]]
   };
   var HANDLE = { middle: [0, 0] };
 
   // scripts/feed/sheet-page.tsx
-  var import_jsx_runtime54 = __toESM(require_jsx_runtime());
+  var import_jsx_runtime55 = __toESM(require_jsx_runtime());
   var root = null;
   var moves = [];
-  var turn = () => new Promise((done) => {
+  var turn2 = () => new Promise((done) => {
     const c = new MessageChannel();
     c.port1.onmessage = () => done();
     c.port2.postMessage(0);
   });
   var turns = async (n) => {
-    for (let i2 = 0; i2 < n; i2++) await turn();
+    for (let i2 = 0; i2 < n; i2++) await turn2();
   };
   async function ready() {
     await Promise.all([...document.fonts].map((f) => f.load()));
@@ -35536,7 +35749,7 @@ ${url}`);
     root = (0, import_client.createRoot)(document.getElementById("app"));
     (0, import_react_dom2.flushSync)(
       () => root.render(
-        /* @__PURE__ */ (0, import_jsx_runtime54.jsx)("main", { className: "fd-root", dir: "rtl", children: /* @__PURE__ */ (0, import_jsx_runtime54.jsx)(ClipStage, { id, script: script2, look, active: true, onNext: () => {
+        /* @__PURE__ */ (0, import_jsx_runtime55.jsx)("main", { className: "fd-root", dir: "rtl", children: /* @__PURE__ */ (0, import_jsx_runtime55.jsx)(ClipStage, { id, script: script2, look, active: true, onNext: () => {
         }, onShare: () => {
         }, onMove: (m) => moves.push(m) }) })
       )
@@ -35566,7 +35779,7 @@ ${url}`);
     };
     root?.unmount();
     root = (0, import_client.createRoot)(document.getElementById("app"));
-    root.render(/* @__PURE__ */ (0, import_jsx_runtime54.jsx)(Feed, { first: null }));
+    root.render(/* @__PURE__ */ (0, import_jsx_runtime55.jsx)(Feed, { first: null }));
   }
   async function seek(to) {
     if (typeof __clock === "undefined") return;
@@ -35575,7 +35788,7 @@ ${url}`);
       const due = [...__clock.frames.values()];
       __clock.frames.clear();
       for (const f of due) f(__clock.now);
-      await turn();
+      await turn2();
     }
     for (let pass = 0; pass < 6; pass++) {
       await new Promise((done) => setTimeout(done, 20));
@@ -35590,7 +35803,7 @@ ${url}`);
       const due = [...__clock.frames.values()];
       __clock.frames.clear();
       for (const f of due) f(__clock.now);
-      await turn();
+      await turn2();
     }
   }
   var box2 = (what, r2) => ({ what, l: r2.left, t: r2.top, r: r2.right, b: r2.bottom });
@@ -35716,7 +35929,8 @@ ${url}`);
         hold = handle.getBoundingClientRect().width > canvas.width * 0.9 ? to[0] : [x, y];
       }
       const kept2 = sent.flatMap((s) => s.body?.moves ?? []);
-      said.textContent = `PROBE ${JSON.stringify({ card, title: clip?.title ?? "", beat, drags: Boolean(clip?.script.beats.some((b) => b.ask && "hands" in b.ask)), options, right: now2?.ask && "answer" in now2.ask ? now2.ask.answer : null, hold, to, ended: Boolean(slide?.querySelector(".fd-next")), hands: kept2.filter((m) => m.action === "hands").length, answers: kept2.filter((m) => m.action === "answer").length })}`;
+      const topics = [...document.querySelectorAll("button")].find((b) => b.textContent?.includes("\u05D1\u05E9\u05D1\u05D9\u05DC\u05DA"));
+      said.textContent = `PROBE ${JSON.stringify({ mark: topics ? middle(topics) : [0, 0], tall: innerHeight, card, title: clip?.title ?? "", beat, drags: Boolean(clip?.script.beats.some((b) => b.ask && "hands" in b.ask)), options, right: now2?.ask && "answer" in now2.ask ? now2.ask.answer : null, hold, to, ended: Boolean(slide?.querySelector(".fd-next")), hands: kept2.filter((m) => m.action === "hands").length, answers: kept2.filter((m) => m.action === "answer").length })}`;
     }, 120);
   }
   Object.assign(window, { sheet: { probe, ready, mount, seek, check, moves, feed, sent } });

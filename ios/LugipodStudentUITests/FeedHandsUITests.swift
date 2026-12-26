@@ -15,7 +15,7 @@ final class FeedHandsUITests: XCTestCase {
     private func note(_ ok: Bool, _ what: String) {
         log.append("\(ok ? "ok   " : "ERROR") \(what)")
         XCTAssertTrue(ok, what)
-        try? log.joined(separator: "\n").write(to: dir.appendingPathComponent("hands.txt"), atomically: true, encoding: .utf8)
+        try? log.joined(separator: "\n").write(to: dir.appendingPathComponent("hands-\(name.contains("Live") ? "live" : "clips").txt"), atomically: true, encoding: .utf8)
     }
 
     private func launch(_ more: [String: String] = [:]) throws -> XCUIApplication {
@@ -38,6 +38,8 @@ final class FeedHandsUITests: XCTestCase {
     // MARK: - every drawing, on a page that says where things are (website repo: scripts/feed-sheet.ts --page)
 
     private struct Probe: Decodable {
+        let mark: [Double]
+        let tall: Double
         let card: Double
         let title: String
         let beat: Int
@@ -71,8 +73,19 @@ final class FeedHandsUITests: XCTestCase {
         return last
     }
 
+    /// Where the page begins inside the web view: under the clock of the phone.
+    private var origin = CGVector.zero
+
+    private func findOrigin(_ app: XCUIApplication, _ web: XCUIElement) {
+        guard let p = wait(app, 10, until: { $0.mark[0] > 0 }) else { return }
+        let topics = app.webViews.buttons.matching(NSPredicate(format: "label CONTAINS 'בשבילך'")).firstMatch
+        guard topics.waitForExistence(timeout: 5) else { return }
+        origin = CGVector(dx: topics.frame.midX - web.frame.minX - p.mark[0], dy: topics.frame.midY - web.frame.minY - p.mark[1])
+        note(abs(origin.dx) < 3 && origin.dy >= 0 && origin.dy < 90, "the page begins at \(origin.dx), \(origin.dy)")
+    }
+
     private func point(_ web: XCUIElement, _ p: [Double]) -> XCUICoordinate {
-        web.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: p[0], dy: p[1]))
+        web.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: p[0] + origin.dx, dy: p[1] + origin.dy))
     }
 
     /// A quick stroke, as a thumb that goes on to the next card.
@@ -84,7 +97,8 @@ final class FeedHandsUITests: XCTestCase {
         guard let page = env["FEED_PAGE"], !page.isEmpty else { throw XCTSkip("no page of clips was given") }
         let app = try launch(["LUGIPOD_FEED_PAGE": page])
         let web = app.webViews.firstMatch
-        let height = Double(web.frame.height)
+        findOrigin(app, web)
+        let height = probe(app)?.tall ?? Double(web.frame.height)
         for n in 0..<20 {
             guard let start = wait(app, 8, until: { abs($0.card - Double(n)) < 0.02 && !$0.title.isEmpty }), !start.title.isEmpty else { break }
             let name = start.title
@@ -146,7 +160,7 @@ final class FeedHandsUITests: XCTestCase {
             if start.drags { note(!dragged.isEmpty, "\(name): dragged \(dragged.count) times") }
             flick(web, from: [Double(web.frame.width) / 2, height * 0.3], by: -230)
         }
-        note(log.count > 12, "\(log.count) checks were made")
+        note(log.count > 8, "\(log.count) checks were made")
         XCTAssertEqual(app.state, .runningForeground)
     }
 
@@ -166,12 +180,12 @@ final class FeedHandsUITests: XCTestCase {
             }
         }
         app.open(URL(string: "lugipod://feed?clip=b128eb12-c3be-4d90-bf29-fc07588fe5d4")!)
-        sleep(5)
+        sleep(3)
         shoot("l01-opened")
-        for _ in 0..<2 { at(0.08, 0.3).tap(); usleep(500_000) }
-        sleep(1)
+        // on, moment by moment, until it asks
+        var first = answers()
+        for _ in 0..<4 where first.count < 2 { at(0.08, 0.3).tap(); usleep(900_000); first = answers() }
         shoot("l02-asks")
-        let first = answers()
         note(first.count >= 2, "live clip: \(first.count) answers on the page")
         if let one = first.last { one.tap(); usleep(500_000); shoot("l03-answered") }
         sleep(7)

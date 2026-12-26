@@ -16,6 +16,9 @@ on:
       part:
         description: "all, shots (the photographs), tour (the test and the film) or hands (fingers inside the clips)"
         default: "all"
+      cards:
+        description: "with hands: which clips of the page, as from=0&n=6. Several runs share the work"
+        default: ""
 
 env:
   XCODE_APP: /Applications/Xcode_26.6.app
@@ -172,7 +175,9 @@ jobs:
           REC=$!
           trap 'kill -INT $REC 2>/dev/null; wait $REC 2>/dev/null || true' EXIT
           SUITE=FeedUITests; PAGE=""
-          if [ "${{ inputs.part }}" = hands ]; then SUITE=FeedHandsUITests; [ -d feed-page ] && PAGE=http://localhost:8377/; fi
+          if [ "${{ inputs.part }}" = hands ]; then SUITE=FeedHandsUITests; [ -d feed-page ] && PAGE="http://localhost:8377/?${{ inputs.cards }}"; fi
+          # the live feed is tried by the first run only
+          case "${{ inputs.cards }}" in ""|from=0*) ;; *) SUITE=$SUITE/testEveryDrawingUnderAFinger;; esac
           TEST_RUNNER_FEED_PAGE="$PAGE" TEST_RUNNER_STORE_SHOTS_PASSWORD="$STORE_PASSWORD" TEST_RUNNER_STORE_SHOTS_DIR="$PWD/store/feed" \
           xcodebuild test \
             -project ios/LugipodStudent.xcodeproj -scheme LugipodStudentUI \
@@ -182,6 +187,11 @@ jobs:
             -skipMacroValidation -skipPackagePluginValidation CODE_SIGNING_ALLOWED=NO \
             > uitest-feed.log 2>&1 || { grep -E "error:|\*\* (BUILD|TEST)|failed|XCTAssert" uitest-feed.log | tail -60; exit 1; }
           grep -E "Test Case|\*\* TEST" uitest-feed.log | tail -10
+
+      - name: The film, small enough to send
+        if: always() && inputs.part == 'hands'
+        continue-on-error: true
+        run: avconvert -s store/feed/tour.mp4 -o store/feed/small.mp4 -p PresetMediumQuality && rm store/feed/tour.mp4
 
       - name: Remove the connection settings
         if: always()

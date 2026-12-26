@@ -1271,6 +1271,9 @@ body {
     background 0.2s,
     opacity 0.2s;
 }
+.sc-options button .katex {
+  font-size: 1.4em;
+}
 .sc-options button:active {
   transform: translateY(3px);
   box-shadow: 0 1px 0 rgba(23, 19, 77, 0.28);
@@ -2232,6 +2235,15 @@ body {
 .sc-poster .sc-options {
   padding-top: 0;
 }
+.sc-poster .sc-why {
+  font-size: 22px;
+}
+.sc-poster .sc-why .fd-gold {
+  color: inherit;
+  background: none;
+  text-decoration: underline 3px;
+  text-underline-offset: 5px;
+}
 .sc-poster:has(.sc-options) .sc-shout {
   text-align: center;
 }
@@ -2846,6 +2858,18 @@ body {
 }
 .sc-ground-full[data-scene=hoop] {
   background: #050712;
+}
+.sc-ground-full[data-scene=wheel] {
+  background:
+    radial-gradient(
+      70% 40% at 50% 100%,
+      #7a2f86 0%,
+      transparent 100%),
+    linear-gradient(
+      180deg,
+      #120a3f 0%,
+      #2a1466 60%,
+      #4c1d78 100%);
 }
 .sc-ground-full:is([data-scene=arc], [data-scene=halfturn], [data-scene=bisect]) {
   background:
