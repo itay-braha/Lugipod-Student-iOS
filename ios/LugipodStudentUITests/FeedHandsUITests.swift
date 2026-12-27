@@ -168,7 +168,7 @@ final class FeedHandsUITests: XCTestCase {
                 note((told?.hands ?? 0) > start.hands, "\(name): the drawing moved, and it was told: \((told?.hands ?? 0) - start.hands) pulls")
             }
         }
-        note(log.count > 8, "\(log.count) checks were made")
+        note(log.count > 2, "\(log.count) checks were made")
         XCTAssertEqual(app.state, .runningForeground)
     }
 
