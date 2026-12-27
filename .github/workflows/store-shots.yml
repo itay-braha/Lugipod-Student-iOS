@@ -14,8 +14,11 @@ on:
         description: "macos-26, or macos-26-intel when GitHub has no arm64 machines to give"
         default: "macos-26"
       part:
-        description: "all, shots (the photographs) or tour (the test and the film)"
+        description: "all, shots (the photographs), tour (the test and the film) or hands (fingers inside the clips)"
         default: "all"
+      cards:
+        description: "with hands: which clips of the page, as from=0&n=6 (several runs share the work), or live for the live feed alone"
+        default: ""
 
 env:
   XCODE_APP: /Applications/Xcode_26.6.app
@@ -33,8 +36,11 @@ jobs:
 
       - name: Generate Xcode project
         run: |
-          brew install xcodegen
-          cd ios && xcodegen generate
+          # the ready binary: Homebrew builds it from source on Intel, more than ten minutes
+          curl -fsSL -o "$RUNNER_TEMP/xcodegen.zip" https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
+          echo "85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c -
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
+          cd ios && "$RUNNER_TEMP/xcodegen/bin/xcodegen" generate
 
       - name: Cache Swift packages
         uses: actions/cache@v4
@@ -69,13 +75,21 @@ jobs:
           echo "pad=$PAD" >> "$GITHUB_OUTPUT"
           xcrun simctl list devices available | grep -E "$PHONE|$PAD" || true
 
+      # feed-page/ is made in the website repo (scripts/feed-sheet.ts scripts/feed/app-page.mjs --page=...) and sent on a branch of its own.
+      # Only the test build may open a page of the machine it runs on: the app itself keeps Apple's rule of https everywhere.
+      - name: The page of clips
+        if: inputs.part == 'hands'
+        run: |
+          /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity dict" -c "Add :NSAppTransportSecurity:NSAllowsLocalNetworking bool true" ios/LugipodStudent/Info.plist
+          if [ -d feed-page ]; then (cd feed-page && nohup python3 -m http.server 8377 >/dev/null 2>&1 &); sleep 2; curl -sfo /dev/null http://localhost:8377/; fi
+
       - name: Build (Debug, for the simulator)
         run: |
           set -o pipefail
           xcodebuild build             -project ios/LugipodStudent.xcodeproj -scheme LugipodStudent             -destination "id=${{ steps.sim.outputs.phone }}"             -derivedDataPath ios/.derived -clonedSourcePackagesDirPath ios/.spm             -skipMacroValidation -skipPackagePluginValidation CODE_SIGNING_ALLOWED=NO             > build.log 2>&1 || { grep -E "error:" build.log | tail -40; exit 1; }
 
       - name: Photograph (iPhone 6.9 inch and iPad 13 inch)
-        if: inputs.part != 'tour'
+        if: inputs.part != 'tour' && inputs.part != 'hands'
         run: |
           set -o pipefail
           APP=ios/.derived/Build/Products/Debug-iphonesimulator/LugipodStudent.app
@@ -125,7 +139,7 @@ jobs:
 
       - id: photos
         uses: actions/upload-artifact@v4
-        if: always() && inputs.part != 'tour'
+        if: always() && inputs.part != 'tour' && inputs.part != 'hands'
         continue-on-error: true
         with:
           name: store-photos-${{ github.run_number }}
@@ -160,15 +174,24 @@ jobs:
           xcrun simctl io "$UDID" recordVideo --codec h264 --force store/feed/tour.mp4 >/dev/null 2>&1 &
           REC=$!
           trap 'kill -INT $REC 2>/dev/null; wait $REC 2>/dev/null || true' EXIT
-          TEST_RUNNER_STORE_SHOTS_PASSWORD="$STORE_PASSWORD" TEST_RUNNER_STORE_SHOTS_DIR="$PWD/store/feed" \
+          SUITE=FeedUITests; PAGE=""
+          if [ "${{ inputs.part }}" = hands ]; then SUITE=FeedHandsUITests; [ -d feed-page ] && PAGE="http://localhost:8377/?${{ inputs.cards }}"; fi
+          # the live feed is tried by the first run only
+          case "${{ inputs.cards }}" in ""|from=0*) ;; live) SUITE=$SUITE/testTheLiveFeedAnswersAndDrags;; *) SUITE=$SUITE/testEveryDrawingUnderAFinger;; esac
+          TEST_RUNNER_FEED_PAGE="$PAGE" TEST_RUNNER_STORE_SHOTS_PASSWORD="$STORE_PASSWORD" TEST_RUNNER_STORE_SHOTS_DIR="$PWD/store/feed" \
           xcodebuild test \
             -project ios/LugipodStudent.xcodeproj -scheme LugipodStudentUI \
-            -only-testing:LugipodStudentUITests/FeedUITests \
+            -only-testing:LugipodStudentUITests/$SUITE \
             -destination "id=$UDID" \
             -derivedDataPath ios/.derived -clonedSourcePackagesDirPath ios/.spm \
             -skipMacroValidation -skipPackagePluginValidation CODE_SIGNING_ALLOWED=NO \
             > uitest-feed.log 2>&1 || { grep -E "error:|\*\* (BUILD|TEST)|failed|XCTAssert" uitest-feed.log | tail -60; exit 1; }
           grep -E "Test Case|\*\* TEST" uitest-feed.log | tail -10
+
+      - name: The film, small enough to send
+        if: always() && inputs.part == 'hands'
+        continue-on-error: true
+        run: avconvert -s store/feed/tour.mp4 -o store/feed/small.mp4 -p PresetMediumQuality && rm store/feed/tour.mp4
 
       - name: Remove the connection settings
         if: always()

@@ -519,6 +519,11 @@ struct WebScreen: View {
         do {
             #if DEBUG
             if Self.failOnce { Self.failOnce = false; throw URLError(.timedOut) }
+            // the hands test: a page of clips from the test machine itself, in this very web view
+            if path == "/feed", let page = ProcessInfo.processInfo.environment["LUGIPOD_FEED_PAGE"].flatMap(URL.init(string:)) {
+                request = URLRequest(url: page)
+                return
+            }
             #endif
             let signedIn = try await WebLogin.request(next: path)
             if !Task.isCancelled { request = signedIn }
