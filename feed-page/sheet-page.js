@@ -28706,7 +28706,7 @@
       tried && !tried.ok && why?.[options.indexOf(tried.value)] && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "sc-why", role: "status", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Caption, { text: why[options.indexOf(tried.value)] }) })
     ] });
   }
-  var import_react6, import_jsx_runtime3, clamp, ease, lerp, readVar;
+  var import_react6, import_jsx_runtime3, clamp, ease, lerp, stillUntil, byItself, readVar;
   var init_kit = __esm({
     "src/components/feed/scenes/kit.tsx"() {
       "use strict";
@@ -28720,6 +28720,8 @@
       clamp = (n, a = 0, b = 1) => Math.min(b, Math.max(a, n));
       ease = (t) => t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
       lerp = (a, b, t) => a + (b - a) * t;
+      stillUntil = (wait) => wait.from + wait.ms * 0.4;
+      byItself = (wait, ms, share = 0.85) => clamp((ms - stillUntil(wait)) / (wait.ms * 0.6 * share));
       readVar = (script2, beat) => ({ "--read": `${script2.beats[beat] ? readMs(script2.beats[beat].say) : 0}ms` });
     }
   });
@@ -30270,7 +30272,7 @@
       let at2 = STAND;
       if (p.kind === "hook") at2 = 52 * Math.sin(ms / 620);
       else if (now2?.free) {
-        if (!touched.current && p.wait) c.current = -48 + 96 * ease(clamp((ms - p.wait.from) / (p.wait.ms * 0.85)));
+        if (!touched.current && p.wait) c.current = -48 + 96 * ease(byItself(p.wait, ms));
         at2 = c.current;
       } else if (now2?.center) at2 = lerp(c.current, STAND, ease(clamp(t * 3)));
       if (now2?.moves) at2 = STAND + 40 * Math.sin(2 * Math.PI * ease(t));
@@ -30665,8 +30667,8 @@
       const step2 = p.kind === "beat" ? steps.at(-1) : void 0;
       const share = few / 1e3;
       if (cur.keep || cur.mix) {
-        if (step2?.mix && p.wait && !touched.current && ms > p.wait.from) {
-          const n = Math.floor((ms - p.wait.from) / 330);
+        if (step2?.mix && p.wait && !touched.current && ms > stillUntil(p.wait)) {
+          const n = Math.floor((ms - stillUntil(p.wait)) / 330);
           for (const slot of alone().slice(0, n)) if (!open2.current.has(slot)) open2.current.set(slot, life);
         }
         const gather = step2?.mix ? t : 1;
@@ -31021,7 +31023,7 @@
         else point(g, peak[0], -peak[1], SKY);
         return Math.round(turn3 * 2);
       }
-      if (!touched.current) at2.current = peak[0] - 3.2 * Math.sin(life / 1300) ** 2;
+      if (!touched.current) at2.current = peak[0] - 3.2 * Math.sin((p.wait ? Math.max(0, ms - stillUntil(p.wait)) : life) / 1300) ** 2;
       const [x, y] = [at2.current, height(at2.current)];
       drop(g, x, y, -y);
       point(g, x, y, GOLD, 1);
@@ -31181,7 +31183,7 @@
         write(g, "\u05E9\u05E0\u05D9\u05D5\u05EA", W / 2 - 1.3, 1.02, 0.52, "#17134d");
         return Math.floor(time * 2);
       }
-      if (now2?.close && p.wait && !touched.current && ms > p.wait.from) h.current = lerp(1, 0.02, ease(clamp((ms - p.wait.from) / (p.wait.ms * 0.85))));
+      if (now2?.close && p.wait && !touched.current && ms > stillUntil(p.wait)) h.current = lerp(1, 0.02, ease(byItself(p.wait, ms)));
       const gap = Math.round((now2?.meet ? h.current * (1 - ease(t)) : met ? 0 : now2?.gap ? 1 : h.current) * 100) / 100;
       const end = px(gap);
       const one = gap === 0;
@@ -31608,13 +31610,13 @@
     const sways = p.kind === "beat" && cur.free && !step2?.free;
     const paint = (g, t, ms, life) => {
       let angles = triangles[cur.tri];
-      if (step2?.free && p.wait && !touched.current && ms > p.wait.from) {
+      if (step2?.free && p.wait && !touched.current && ms > stillUntil(p.wait)) {
         const [, , C4] = corners(angles);
-        const u = (ms - p.wait.from) / 1e3;
+        const u = (ms - stillUntil(p.wait)) / 1e3;
         const far = ease(clamp(u / 1.2));
         top.current = reach(C4[0] + far * 2.4 * Math.sin(u * 1.25), C4[1] + far * 1.5 * Math.sin(u * 0.8));
       }
-      if (step2?.turn && p.wait && !touched.current && ms > p.wait.from) turned.current = ease(clamp((ms - p.wait.from) / p.wait.ms * 1.25 - 0.1));
+      if (step2?.turn && p.wait && !touched.current) turned.current = ease(byItself(p.wait, ms));
       let at2 = shape2(cur.tri, cur.free);
       if (sways) at2 = [at2[0], at2[1], reach(at2[2][0] + 1.5 * Math.sin(life / 1e3 * 1.1), at2[2][1])];
       if (cur.free) angles = measured(at2);
@@ -31771,7 +31773,7 @@
       if (p.kind === "hook") A3 = pt(lerp(2.6, 7.2, (1 - Math.cos(ms / 900)) / 2), 3.1);
       else if (now2.move) {
         if (!touched.current && p.wait) {
-          const u = clamp((ms - p.wait.from) / (p.wait.ms * 0.9));
+          const u = byItself(p.wait, ms, 0.9);
           top.current = pt(HOME.x + 3.6 * Math.sin(Math.PI * u), HOME.y - 0.6 * Math.sin(2 * Math.PI * u));
         }
         A3 = top.current;
@@ -31896,7 +31898,7 @@
       if (p.kind === "hook") a = 5 - 3.9 * Math.cos(ms / 620);
       else if (now2.pull) {
         if (!touched.current && p.wait) {
-          const u = clamp((ms - p.wait.from) / (p.wait.ms * 0.92));
+          const u = byItself(p.wait, ms, 0.92);
           x.current = u < 0.7 ? lerp(3, 8.6, ease(u / 0.7)) : lerp(8.6, 5, ease((u - 0.7) / 0.3));
           seen2.current = [3, Math.max(seen2.current[1], x.current)];
         }
@@ -32025,7 +32027,7 @@
       }
       let u = p.kind === "hook" ? ease(clamp((ms - 500) / 1700)) * 0.45 : had("angles") || had("sides") || had("both") || end ? 1 : 0;
       if (now2.turn) {
-        if (!touched.current && p.wait) turned.current = ease(clamp((ms - p.wait.from) / (p.wait.ms * 0.85)));
+        if (!touched.current && p.wait) turned.current = ease(byItself(p.wait, ms));
         u = turned.current;
       } else if (now2.angles) u = lerp(turned.current, 1, ease(clamp(t * 4)));
       const near = now2.mid ? 1 : now2.turn ? 1 - ease(clamp(ms / 700)) : 0;
@@ -32193,7 +32195,7 @@
       if (now2.place) {
         film(g, 0, 0.3);
         if (!touched.current && p.wait) {
-          miss.current = 2 - Math.min(2, Math.floor(clamp((ms - p.wait.from) / p.wait.ms) * 3.4));
+          miss.current = 2 - Math.min(2, Math.floor(byItself(p.wait, ms, 1) * 3.4));
           seen2.current.add([0, 1, 2].map((i2) => i2 === miss.current ? "0" : "1").join(""));
         }
         const hits2 = [0, 1, 2].filter((i2) => i2 !== miss.current);
@@ -32368,7 +32370,7 @@
       const [x0, y0] = [RIGHT2 - K * s, LOW - K * s];
       const whole = grown("whole", t);
       for (let i2 = K; i2 >= 1; i2--) layer(g, i2, s, SKY);
-      if (now2.push && !touched.current && p.wait) off.current = AWAY * (1 - ease(clamp((ms - p.wait.from) / (p.wait.ms * 0.85))));
+      if (now2.push && !touched.current && p.wait) off.current = AWAY * (1 - ease(byItself(p.wait, ms)));
       const dx = had("count") || had("whole") ? 0 : had("push") ? off.current : 0;
       if (had("push")) {
         const parts = now2.count ? { side: t > 0.02 ? GOLD : ROSE, top: t > 0.36 ? "#ffb27a" : ROSE, corner: t > 0.7 ? "#fff" : ROSE } : null;
@@ -32546,7 +32548,7 @@
         return Math.floor(u * 2);
       }
       if (alone) {
-        if (now2.squeeze && !touched.current && p.wait) half.current = lerp(1.4, SIDE2 / Math.SQRT2, ease(clamp((ms - p.wait.from) / (p.wait.ms * 0.85))));
+        if (now2.squeeze && !touched.current && p.wait) half.current = lerp(1.4, SIDE2 / Math.SQRT2, ease(byItself(p.wait, ms)));
         const a = now2.squeeze ? half.current : SIDE2 / Math.SQRT2;
         const b = Math.sqrt(SIDE2 ** 2 - a ** 2);
         const equal = Math.abs(a - b) < 0.06;
@@ -32690,7 +32692,7 @@
       const q = at(1, 1);
       if (had("comes") || end) {
         const come = now2.comes ? ease(t) : 1;
-        if (now2.turn && !touched.current && p.wait) slope.current = lerp(WRONG, 2, ease(clamp((ms - p.wait.from) / (p.wait.ms * 0.85))));
+        if (now2.turn && !touched.current && p.wait) slope.current = lerp(WRONG, 2, ease(byItself(p.wait, ms)));
         const m = end || had("slope") ? 2 : had("turn") ? slope.current : WRONG;
         const fits = Math.abs(m - 2) < 0.05;
         stick(1, 1, m, fits ? MINT : SKY, talks("line"), fits, (1 - come) * 6);
@@ -33199,7 +33201,7 @@
         return;
       }
       const end = p.kind === "takeaway";
-      if (now2.slide && !touched.current && p.wait) k.current = lerp(THIRD, 0.8, Math.sin(Math.PI * clamp((ms - p.wait.from) / (p.wait.ms * 0.9))));
+      if (now2.slide && !touched.current && p.wait) k.current = lerp(THIRD, 0.8, Math.sin(Math.PI * byItself(p.wait, ms, 0.9)));
       const here = now2.slide ? k.current : lerp(k.current, THIRD, now2.tiles ? ease(clamp(t * 4)) : 1);
       const [D3, E] = [on2(0, here), on2(1, here)];
       const small = end ? 1 : grown("triangle", clamp(t * 2 - 1));
@@ -33384,7 +33386,7 @@
         return Math.floor(t * 2);
       }
       if (now2?.scrub) {
-        if (!touched.current && p.wait) f.current = lerp(MIDDLE, TOP2, ease(clamp((ms - p.wait.from) / (p.wait.ms * 0.85))));
+        if (!touched.current && p.wait) f.current = lerp(MIDDLE, TOP2, ease(byItself(p.wait, ms)));
         cel(g, f.current);
         later(g);
         trail(g, f.current);
@@ -33451,7 +33453,7 @@
       if (now2?.again) a = lerp(from, to, t);
       if (now2?.below) a = lerp(180, 270, ease(t));
       if (now2?.spin) {
-        if (!touched.current && p.wait) turned.current = lerp(30, 150, ease(clamp((ms - p.wait.from) / (p.wait.ms * 0.85))));
+        if (!touched.current && p.wait) turned.current = lerp(30, 150, ease(byItself(p.wait, ms)));
         a = turned.current;
       }
       if (now2?.second) a = now2.solved ? lerp(now2.second, 180 - now2.second, ease(t)) : lerp(from % 360, now2.second, ease(t));
@@ -35933,7 +35935,7 @@ ${url}`);
       const segs = [...slide?.querySelectorAll(".fd-segs i") ?? []];
       const beat = segs.findLastIndex((s) => !/scaleX\(0\)/.test(s.style.transform || "scaleX(0)")) - 1;
       const now2 = clip?.script.beats[beat];
-      const options = [...slide?.querySelectorAll(".sc-options button:not(:disabled)") ?? []].map(middle);
+      const options = [...slide?.querySelectorAll(".sc-options button:not(:disabled)") ?? []].filter((b) => Number(getComputedStyle(b).opacity) * Number(getComputedStyle(b.closest(".fd-quiz") ?? b).opacity) > 0.95).map(middle);
       const handle = slide?.querySelector(".sc-handle");
       const canvas = slide?.querySelector(".sc-dish canvas")?.getBoundingClientRect();
       let hold = null;

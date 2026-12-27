@@ -183,9 +183,9 @@ final class FeedHandsUITests: XCTestCase {
         app.open(URL(string: "lugipod://feed?clip=b128eb12-c3be-4d90-bf29-fc07588fe5d4")!)
         sleep(3)
         shoot("l01-opened")
-        // it plays by itself until it asks: where is the reflection of (2,4)?
-        let one = app.webViews.buttons.matching(NSPredicate(format: "label CONTAINS '4' AND label CONTAINS '2'")).firstMatch
-        note(one.waitForExistence(timeout: 45), "live clip: it asked")
+        // it plays by itself until its second question: what does a minus inside do to the peak?
+        let one = app.webViews.buttons.matching(NSPredicate(format: "label CONTAINS 'תעבור לצד השני'")).firstMatch
+        note(one.waitForExistence(timeout: 120), "live clip: it asked")
         shoot("l02-asks")
         if one.exists {
             one.tap()
